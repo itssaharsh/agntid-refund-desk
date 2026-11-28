@@ -88,7 +88,7 @@ def main() -> None:
         mp3 = WORK / f"s{i:02d}.mp3"
         txt = WORK / f"s{i:02d}.txt"
         if not mp3.exists() or not txt.exists() or txt.read_text() != s["say"]:
-            subprocess.run([os.path.expanduser("~/.local/bin/edge-tts"), "--voice", VOICE, "--rate=+6%", "--text", s["say"], "--write-media", str(mp3)], check=True, capture_output=True)
+            subprocess.run([os.path.expanduser("~/.local/bin/edge-tts"), "--voice", VOICE, "--rate=+11%", "--text", s["say"], "--write-media", str(mp3)], check=True, capture_output=True)
             txt.write_text(s["say"])
         d = dur(mp3) + s.get("pad", 0.45)
         seg = WORK / f"s{i:02d}.mp4"

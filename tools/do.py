@@ -27,9 +27,9 @@ async def snap(page, n=4000):
     txt = re.sub(r"achr_bt_[A-Za-z0-9]+", "[token]", txt)
     txt = re.sub(r"sk-ant-[A-Za-z0-9_\-]{12,}", "[key]", txt)
     # drop the constant left navigation
-    nav_end = txt.find("\nST\n")
+    nav_end = txt.find("\nDocs\nToggle theme\n")
     if 0 < nav_end < 600:
-        txt = txt[nav_end + 4:]
+        txt = txt[nav_end:].split("\n", 4)[-1]
     print(txt[:n])
     ctl = await page.eval_on_selector_all(
         "button, [role=button], [role=tab], [role=menuitem], [role=switch], [role=checkbox], input, select, textarea",
@@ -39,8 +39,8 @@ async def snap(page, n=4000):
             const st = e.getAttribute('aria-checked') || e.getAttribute('aria-selected') || (e.disabled ? 'disabled' : '');
             return k + ':' + t + (st ? '(' + st + ')' : '');
         }).filter(s => s.length > 4)""")
-    skip = {"b:the account's org", "b:Toggle theme", "b:ST", "b:Build Information"}
-    print("CONTROLS:", " | ".join(c for c in dict.fromkeys(ctl) if c not in skip)[:2500])
+    skip = {"b:Toggle theme", "b:Build Information"}
+    print("CONTROLS:", " | ".join(c for c in dict.fromkeys(ctl) if c not in skip and not c.endswith("'s Org") and len(c) > 4)[:2500])
 
 async def click(page, name):
     for role in ("button", "tab", "link", "menuitem", "switch", "checkbox", "radio", "option"):

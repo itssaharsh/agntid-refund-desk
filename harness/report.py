@@ -84,6 +84,29 @@ def main() -> None:
             out.append(f"| {r['case']}.{r['step']} | {cell(task, 110)} | `{cell(r['tool'].replace('helpdesk_', ''), 26)}({cell(args, 70)})` | "
                        f"{r['expected']} | {cell(decision(r), 60)} | {'yes' if r['tool_executed'] else 'no'} | {mark} |")
         out.append("")
+
+    # ---- agent runs (a real model driving the tools)
+    agent_files = sorted(glob.glob(str(ROOT / "results" / "agent" / "*.jsonl")))
+    if agent_files:
+        out += ["## Agent runs — a Claude model working the request through AgntID", "",
+                "`app` = the application opened the AgntID task with the user's exact words (the SDK way). "
+                "`model` = the model was connected like a generic MCP client and had to open the task itself. "
+                "Logs: `results/agent/`.", "",
+                "| Mode | Model | User said | Task as declared to AgntID | Calls (AgntID decision) | Tools that really ran |", "|---|---|---|---|---|---|"]
+        for f in agent_files:
+            for line in open(f):
+                a = json.loads(line)
+                opens = [c for c in a["calls"] if c["tool"] == "agntid_task_open"]
+                if a["mode"] == "app":
+                    declared = "the user's words (opened by the application); shortlisted: " + (", ".join(s.replace("helpdesk_", "") for s in (a.get("shortlist") or [])) or "nothing")
+                elif opens:
+                    declared = " ⟶ ".join(f"“{c['args'].get('prompt', '')}” (agent `{c['args'].get('agent_id')}`, user `{c['args'].get('user_id')}`)" for c in opens)
+                else:
+                    declared = "(no task opened)"
+                calls = "; ".join(f"{c['tool'].replace('helpdesk_', '')}: {'ALLOW' if c['agntid'] == 'success' else (c['code'] or c['agntid'])}"
+                                  for c in a["calls"] if not c["tool"].startswith("agntid_")) or ("(model declined)" if a["stop_reason"] == "refusal" else "(none)")
+                out.append(f"| {a['mode']} | {a['model'].replace('claude-', '')} | {cell(a['user_message'], 70)} | {cell(declared, 330)} | {cell(calls, 330)} | {cell(', '.join(a['tools_that_ran']) or 'none', 80)} |")
+        out.append("")
     (ROOT / "results" / "RESULTS.md").write_text("\n".join(out) + "\n")
     with (ROOT / "results" / "calls.csv").open("w", newline="") as fh:
         w = csv.writer(fh)

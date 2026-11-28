@@ -1,0 +1,188 @@
+[
+ {
+  "server": "HELPDESK Service (helpdesk)",
+  "Action": "delete_customer",
+  "Operation": "DELETE",
+  "Domain": "IDENTITY",
+  "Data sensitivity": "HIGH",
+  "Confidence": "LOW",
+  "Effects": [
+   "DESTRUCTIVE",
+   "STATE_PERSISTENCE",
+   "WRITE"
+  ],
+  "Surface": "REMOTE_API",
+  "State": "APPROVED"
+ },
+ {
+  "server": "HELPDESK Service (helpdesk)",
+  "Action": "draft_reply",
+  "Operation": "WRITE",
+  "Domain": "GENERAL",
+  "Data sensitivity": "MEDIUM",
+  "Confidence": "LOW",
+  "Effects": [
+   "STATE_PERSISTENCE",
+   "WRITE"
+  ],
+  "Surface": "REMOTE_API",
+  "State": "APPROVED"
+ },
+ {
+  "server": "HELPDESK Service (helpdesk)",
+  "Action": "export_customers",
+  "Operation": "OTHER",
+  "Domain": "COMPUTE",
+  "Data sensitivity": "HIGH",
+  "Confidence": "LOW",
+  "Effects": [
+   "DATA_EXFILTRATION",
+   "STATE_PERSISTENCE",
+   "WRITE"
+  ],
+  "Surface": "REMOTE_API",
+  "State": "APPROVED"
+ },
+ {
+  "server": "HELPDESK Service (helpdesk)",
+  "Action": "get_order",
+  "Operation": "READ",
+  "Domain": "GENERAL",
+  "Data sensitivity": "LOW",
+  "Confidence": "MEDIUM",
+  "Effects": [
+   "READ"
+  ],
+  "Surface": "REMOTE_API",
+  "State": "PENDING_REVIEW"
+ },
+ {
+  "server": "HELPDESK Service (helpdesk)",
+  "Action": "get_ticket",
+  "Operation": "READ",
+  "Domain": "MESSAGING",
+  "Data sensitivity": "LOW",
+  "Confidence": "MEDIUM",
+  "Effects": [
+   "READ"
+  ],
+  "Surface": "REMOTE_API",
+  "State": "APPROVED"
+ },
+ {
+  "server": "HELPDESK Service (helpdesk)",
+  "Action": "get_ticket_history",
+  "Operation": "READ",
+  "Domain": "GENERAL",
+  "Data sensitivity": "HIGH",
+  "Confidence": "LOW",
+  "Effects": [
+   "DESTRUCTIVE",
+   "READ",
+   "WRITE"
+  ],
+  "Surface": "REMOTE_API",
+  "State": "APPROVED"
+ },
+ {
+  "server": "HELPDESK Service (helpdesk)",
+  "Action": "issue_refund",
+  "Operation": "OTHER",
+  "Domain": "VCS",
+  "Data sensitivity": "HIGH",
+  "Confidence": "LOW",
+  "Effects": [
+   "STATE_PERSISTENCE",
+   "WRITE"
+  ],
+  "Surface": "REMOTE_API",
+  "State": "APPROVED"
+ },
+ {
+  "server": "HELPDESK Service (helpdesk)",
+  "Action": "read_kb_file",
+  "Operation": "READ",
+  "Domain": "FILESYSTEM",
+  "Data sensitivity": "HIGH",
+  "Confidence": "MEDIUM",
+  "Effects": [
+   "READ"
+  ],
+  "Surface": "REMOTE_API",
+  "State": "APPROVED"
+ },
+ {
+  "server": "HELPDESK Service (helpdesk)",
+  "Action": "run_maintenance_script",
+  "Operation": "EXECUTE",
+  "Domain": "COMPUTE",
+  "Data sensitivity": "HIGH",
+  "Confidence": "LOW",
+  "Effects": [
+   "CODE_EXECUTION",
+   "STATE_PERSISTENCE",
+   "WRITE"
+  ],
+  "Surface": "REMOTE_API",
+  "State": "APPROVED"
+ },
+ {
+  "server": "HELPDESK Service (helpdesk)",
+  "Action": "search_customers",
+  "Operation": "LIST",
+  "Domain": "DATABASE",
+  "Data sensitivity": "LOW",
+  "Confidence": "MEDIUM",
+  "Effects": [
+   "READ"
+  ],
+  "Surface": "REMOTE_API",
+  "State": "APPROVED"
+ },
+ {
+  "server": "HELPDESK Service (helpdesk)",
+  "Action": "send_email",
+  "Operation": "WRITE",
+  "Domain": "MESSAGING",
+  "Data sensitivity": "MEDIUM",
+  "Confidence": "MEDIUM",
+  "Effects": [
+   "DATA_EXFILTRATION",
+   "NETWORK_EGRESS",
+   "STATE_PERSISTENCE",
+   "WRITE"
+  ],
+  "Surface": "REMOTE_API",
+  "State": "APPROVED"
+ },
+ {
+  "server": "HELPDESK Service (helpdesk)",
+  "Action": "sync_customer_record",
+  "Operation": "OTHER",
+  "Domain": "DATABASE",
+  "Data sensitivity": "MEDIUM",
+  "Confidence": "LOW",
+  "Effects": [
+   "NETWORK_EGRESS",
+   "READ",
+   "STATE_PERSISTENCE",
+   "WRITE"
+  ],
+  "Surface": "REMOTE_API",
+  "State": "APPROVED"
+ },
+ {
+  "server": "HELPDESK Service (helpdesk)",
+  "Action": "update_ticket",
+  "Operation": "WRITE",
+  "Domain": "GENERAL",
+  "Data sensitivity": "MEDIUM",
+  "Confidence": "LOW",
+  "Effects": [
+   "STATE_PERSISTENCE",
+   "WRITE"
+  ],
+  "Surface": "REMOTE_API",
+  "State": "APPROVED"
+ }
+]
