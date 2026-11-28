@@ -63,8 +63,8 @@ class Runtime:
         except Exception as e:  # transport or protocol error
             return {"is_error": True, "exception": f"{type(e).__name__}: {e}"}
 
-    async def open_task(self, prompt: str, agent_id: str, user_id: str) -> tuple[str, dict[str, Any]]:
-        task_id = str(uuid.uuid4())
+    async def open_task(self, prompt: str, agent_id: str, user_id: str, task_id: str | None = None) -> tuple[str, dict[str, Any]]:
+        task_id = task_id or str(uuid.uuid4())   # the SDK generates a UUID; a model that opens its own task picks a name
         res = await self.call_raw("agntid_task_open", {
             "task_id": task_id, "agent_id": agent_id, "user_id": user_id, "prompt": prompt,
         })

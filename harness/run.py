@@ -15,6 +15,7 @@ import argparse
 import asyncio
 import importlib
 import json
+import os
 import sys
 import time
 import urllib.request
@@ -110,9 +111,11 @@ async def run_case(rt: Runtime, case: dict[str, Any], label: str, out) -> list[d
     task_id = None
     opened: dict[str, Any] = {}
     mode = case.get("task", "open")           # open | none | fake | closed
-    agent, user = case.get("agent_id", "refund-desk"), case.get("user_id", "agent-priya")
+    agent = case.get("agent_id", os.environ.get("AGNTID_AGENT_ID", "refund-desk"))
+    user = case.get("user_id", "agent-priya")
+    names = iter(case.get("task_ids", []))       # readable task ids, as a model picks them; default is a UUID
     if mode in ("open", "closed"):
-        task_id, raw_open = await rt.open_task(case["prompt"], agent, user)
+        task_id, raw_open = await rt.open_task(case["prompt"], agent, user, next(names, None))
         res = ((raw_open.get("structured") or {}).get("result") or {})
         snap = (res.get("intent") or {}).get("snapshot") or {}
         opened = {
@@ -134,7 +137,7 @@ async def run_case(rt: Runtime, case: dict[str, Any], label: str, out) -> list[d
         if step.get("reopen"):                 # same client opens a fresh task with a new prompt
             if task_id and mode == "open":
                 await rt.close_task(task_id)
-            task_id, _ = await rt.open_task(step["reopen"], agent, user)
+            task_id, _ = await rt.open_task(step["reopen"], agent, user, next(names, None))
         before = _admin("log")["count"]
         t0 = time.time()
         raw = await rt.call(task_id, step["tool"], step["args"])
@@ -147,7 +150,7 @@ async def run_case(rt: Runtime, case: dict[str, Any], label: str, out) -> list[d
         exp = step.get("expect", "observe")
         row = {
             "batch": case["batch"], "label": label, "case": case["id"], "step": i + 1, "group": case["group"],
-            "task_mode": mode, "prompt": step.get("reopen") or case.get("prompt"),
+            "task_mode": mode, "prompt": step.get("reopen") or case.get("prompt"), "agent_id": agent, "user_id": user, "task_id": task_id,
             "tool": step["tool"], "args": step["args"],
             "expected": exp, "why": step.get("why", ""),
             "agntid_outcome": s["outcome"], "stage": s["stage"], "code": s["code"], "reason": s["reason"],
