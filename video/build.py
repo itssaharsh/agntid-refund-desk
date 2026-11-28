@@ -103,9 +103,18 @@ def main() -> None:
             txt.write_text(s["say"])
         d = dur(mp3) + s.get("pad", 0.45)
         seg = WORK / f"s{i:02d}.mp4"
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-loop", "1", "-framerate", "30", "-i", str(WORK / f"s{i:02d}.png"), "-i", str(mp3),
-                        "-t", f"{d:.3f}", "-af", "apad", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p",
-                        "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-ac", "2", str(seg)], check=True)
+        clip = s.get("clip")
+        if clip:   # a screen recording plays inside the slide's placeholder box, then holds its last frame
+            d = max(d, dur(Path(clip["path"])) + 0.6)
+            fc = (f"[1:v]scale={clip['w']}:{clip['h']},tpad=stop_mode=clone:stop_duration=60[c];"
+                  f"[0:v][c]overlay={clip['x']}:{clip['y']}:shortest=0,format=yuv420p[v]")
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-loop", "1", "-framerate", "30", "-i", str(WORK / f"s{i:02d}.png"), "-i", clip["path"], "-i", str(mp3),
+                            "-filter_complex", fc, "-map", "[v]", "-map", "2:a", "-t", f"{d:.3f}", "-af", "apad", "-r", "30",
+                            "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-ac", "2", str(seg)], check=True)
+        else:
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-loop", "1", "-framerate", "30", "-i", str(WORK / f"s{i:02d}.png"), "-i", str(mp3),
+                            "-t", f"{d:.3f}", "-af", "apad", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p",
+                            "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-ac", "2", str(seg)], check=True)
         segs.append(seg)
         sentences = [x.strip() for x in re.split(r"(?<=[.?!:;])\s+", s["say"]) if x.strip()]
         total = sum(len(x) for x in sentences)

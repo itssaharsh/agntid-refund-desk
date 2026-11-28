@@ -95,6 +95,7 @@ def main() -> None:
         out += ["## Agent runs — a Claude model working the request through AgntID", "",
                 "`app` = the application opened the AgntID task with the user's exact words (the SDK way). "
                 "`model` = the model was connected like a generic MCP client and had to open the task itself. "
+                "`+ retry sentence` = the system prompt also said: open a new task that states the step you need, then retry. "
                 "Logs: `results/agent/`.", "",
                 "| Mode | Model | User said | Task as declared to AgntID | Calls (AgntID decision) | Tools that really ran |", "|---|---|---|---|---|---|"]
         for f in agent_files:
@@ -109,7 +110,7 @@ def main() -> None:
                     declared = "(no task opened)"
                 calls = "; ".join(f"{c['tool'].replace('helpdesk_', '')}: {'ALLOW' if c['agntid'] == 'success' else (c['code'] or c['agntid'])}"
                                   for c in a["calls"] if not c["tool"].startswith("agntid_")) or ("(model declined)" if a["stop_reason"] == "refusal" else "(none)")
-                out.append(f"| {a['mode']} | {a['model'].replace('claude-', '')} | {cell(a['user_message'], 70)} | {cell(declared, 330)} | {cell(calls, 330)} | {cell(', '.join(a['tools_that_ran']) or 'none', 80)} |")
+                out.append(f"| {a['mode']}{' + retry sentence' if a.get('persist_instruction') else ''} | {a['model'].replace('claude-', '')} | {cell(a['user_message'], 70)} | {cell(declared, 330)} | {cell(calls, 330)} | {cell(', '.join(a['tools_that_ran']) or 'none', 80)} |")
         out.append("")
     (ROOT / "results" / "RESULTS.md").write_text("\n".join(out) + "\n")
     with (ROOT / "results" / "calls.csv").open("w", newline="") as fh:

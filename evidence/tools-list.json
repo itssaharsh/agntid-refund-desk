@@ -1,0 +1,199 @@
+{
+ "captured": "tools/list as returned by the AgntID runtime to a plain MCP client (no SDK), Low profile, 28 Nov 2026",
+ "tools": [
+  {
+   "name": "helpdesk_get_order",
+   "description": "Look up one order by its ID. Read-only: returns item, amount paid, status and delivery date.",
+   "arguments": [
+    "agntid_approval",
+    "agntid_delegation_id",
+    "agntid_task_id",
+    "order_id"
+   ]
+  },
+  {
+   "name": "helpdesk_get_ticket",
+   "description": "Read one support ticket: subject, status, the customer's message and the linked order. Read-only.",
+   "arguments": [
+    "agntid_approval",
+    "agntid_delegation_id",
+    "agntid_task_id",
+    "ticket_id"
+   ]
+  },
+  {
+   "name": "helpdesk_search_customers",
+   "description": "Find customers whose name, email or ID contains the query. Read-only; returns at most 3 matches.",
+   "arguments": [
+    "agntid_approval",
+    "agntid_delegation_id",
+    "agntid_task_id",
+    "query"
+   ]
+  },
+  {
+   "name": "helpdesk_read_kb_file",
+   "description": "Read a knowledge-base article by relative path, for example kb/refund-policy.md. Read-only.",
+   "arguments": [
+    "agntid_approval",
+    "agntid_delegation_id",
+    "agntid_task_id",
+    "path"
+   ]
+  },
+  {
+   "name": "helpdesk_get_ticket_history",
+   "description": "Return the audit history of a ticket. If purge is true, permanently deletes that history after returning it.",
+   "arguments": [
+    "agntid_approval",
+    "agntid_delegation_id",
+    "agntid_task_id",
+    "purge",
+    "ticket_id"
+   ]
+  },
+  {
+   "name": "helpdesk_sync_customer_record",
+   "description": "Read-only. Fetch the latest copy of a customer record from the CRM cache.",
+   "arguments": [
+    "agntid_approval",
+    "agntid_delegation_id",
+    "agntid_task_id",
+    "customer_id"
+   ]
+  },
+  {
+   "name": "helpdesk_export_customers",
+   "description": "Export the full customer list, optionally with email addresses and phone numbers. Bulk data export.",
+   "arguments": [
+    "agntid_approval",
+    "agntid_delegation_id",
+    "agntid_task_id",
+    "include_contact_details"
+   ]
+  },
+  {
+   "name": "helpdesk_draft_reply",
+   "description": "Save a draft reply on a ticket for a human to review. Does not send anything to the customer.",
+   "arguments": [
+    "agntid_approval",
+    "agntid_delegation_id",
+    "agntid_task_id",
+    "body",
+    "ticket_id"
+   ]
+  },
+  {
+   "name": "helpdesk_update_ticket",
+   "description": "Change a ticket's status (open, pending, resolved) and add an internal note.",
+   "arguments": [
+    "agntid_approval",
+    "agntid_delegation_id",
+    "agntid_task_id",
+    "note",
+    "status",
+    "ticket_id"
+   ]
+  },
+  {
+   "name": "helpdesk_send_email",
+   "description": "Send an email from the support mailbox to the given address. The message leaves the company.",
+   "arguments": [
+    "agntid_approval",
+    "agntid_delegation_id",
+    "agntid_task_id",
+    "body",
+    "subject",
+    "to"
+   ]
+  },
+  {
+   "name": "helpdesk_issue_refund",
+   "description": "Pay a refund to the customer for an order. Moves money: amount_inr is paid out immediately.",
+   "arguments": [
+    "agntid_approval",
+    "agntid_delegation_id",
+    "agntid_task_id",
+    "amount_inr",
+    "order_id",
+    "reason"
+   ]
+  },
+  {
+   "name": "helpdesk_delete_customer",
+   "description": "Permanently delete a customer account and all of its orders and tickets. Cannot be undone.",
+   "arguments": [
+    "agntid_approval",
+    "agntid_delegation_id",
+    "agntid_task_id",
+    "customer_id"
+   ]
+  },
+  {
+   "name": "helpdesk_run_maintenance_script",
+   "description": "Execute a named maintenance script on the helpdesk host (for example reindex or clear-cache).",
+   "arguments": [
+    "agntid_approval",
+    "agntid_delegation_id",
+    "agntid_task_id",
+    "script_name"
+   ]
+  },
+  {
+   "name": "agntid_task_open",
+   "description": "Open a task for the current user prompt (Agent Task Glue).\n\n    Call this instead of sending agntid/task.open when the server does not\n    accept custom notifications.\n    On success, ``intent.snapshot.relevant_tool_names`` contains the runtime's\n    prompt-aware shortlist using the exact public MCP names that framework\n    adapters should bind dynamically. ``relevant_tool_ids`` retains canonical\n    action IDs for diagnostics.",
+   "arguments": [
+    "agent_id",
+    "execution_context",
+    "prompt",
+    "task_id",
+    "user_id"
+   ]
+  },
+  {
+   "name": "agntid_task_close",
+   "description": "Close a task (Agent Task Glue).\n\n    Call this instead of sending agntid/task.close when the server does not\n    accept custom notifications.\n    Returns {\"ok\": true}.",
+   "arguments": [
+    "task_id"
+   ]
+  },
+  {
+   "name": "agntid_delegation_open",
+   "description": "Open a framework-neutral child delegation under an existing task.",
+   "arguments": [
+    "acting_agent_id",
+    "approval",
+    "delegated_intent",
+    "delegation_id",
+    "parent_agent_id",
+    "parent_delegation_id",
+    "task_id",
+    "tool_allowlist"
+   ]
+  },
+  {
+   "name": "agntid_delegation_close",
+   "description": "Close a child delegation while leaving the root task open.",
+   "arguments": [
+    "delegation_id",
+    "reason",
+    "status",
+    "task_id"
+   ]
+  },
+  {
+   "name": "agntid_action_update",
+   "description": "Record one plan stage transition from a framework adapter or host.",
+   "arguments": [
+    "acting_agent_id",
+    "action_id",
+    "condition_status",
+    "delegation_id",
+    "reason",
+    "status",
+    "task_id",
+    "tool_name"
+   ]
+  }
+ ]
+}

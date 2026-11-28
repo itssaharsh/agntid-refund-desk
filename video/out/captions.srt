@@ -1,147 +1,159 @@
 1
-00:00:00,000 --> 00:00:09,969
-AgntID's intent protection refused this refund of INR 12,999, because the user's task was only to look up an order.
+00:00:00,000 --> 00:00:09,499
+AgntID's intent protection refused this refund of INR 12,999, because the task was only to look up an order.
 
 2
-00:00:10,019 --> 00:00:13,223
-Five seconds later, the identical refund was paid.
+00:00:09,549 --> 00:00:12,682
+Six seconds later, the identical refund was paid.
 
 3
-00:00:13,273 --> 00:00:15,370
+00:00:12,732 --> 00:00:14,825
 Nothing changed except one thing:
 
 4
-00:00:15,420 --> 00:00:19,989
+00:00:14,875 --> 00:00:19,437
 the calling program opened a second task, and wrote that prompt itself.
 
 5
-00:00:20,489 --> 00:00:20,711
-Why?
+00:00:19,937 --> 00:00:22,976
+Here it is on AgntID's own Reporting page.
 
 6
-00:00:20,761 --> 00:00:32,711
-Intent protection compares each call with a prompt, and that prompt, the agent name and the user name all come from the caller, through a tool the runtime lists to every client.
+00:00:23,026 --> 00:00:26,696
+The refused call was checked against the user's task:
 
 7
-00:00:32,761 --> 00:00:36,033
-With the SDK, application code states the task.
+00:00:26,746 --> 00:00:27,889
+look up an order.
 
 8
-00:00:36,083 --> 00:00:41,728
-With the portal's plain connection for Claude, Cursor and Codex, only the model can.
+00:00:27,939 --> 00:00:33,083
+The allowed call was checked against the task the caller wrote for itself.
 
 9
-00:00:42,227 --> 00:00:44,606
-So I connected Claude that way.
+00:00:33,133 --> 00:00:38,488
+The tool server's ledger shows the payment, and it happened 5 times out of 5.
 
 10
-00:00:44,656 --> 00:00:51,108
-In 12 of 12 runs, Claude opened its own task and invented the agent and user names.
+00:00:38,987 --> 00:00:39,227
+Why?
 
 11
-00:00:51,158 --> 00:00:53,458
-In 7, it reworded the request.
+00:00:39,277 --> 00:00:45,299
+The task, the agent name and the user name are all arguments supplied by the caller.
 
 12
-00:00:53,508 --> 00:00:54,555
-The user said:
+00:00:45,349 --> 00:00:47,613
+AgntID's own SDK guide says:
 
 13
-00:00:54,605 --> 00:00:57,375
-handle ticket T-3002.
+00:00:47,663 --> 00:00:50,577
+never expose the task tools to the model.
 
 14
-00:00:57,425 --> 00:01:00,508
-Word for word, AgntID allowed nothing.
+00:00:50,627 --> 00:00:59,107
+But the runtime lists them to every client, and the portal generates a direct connection for Claude, Cursor and Codex.
 
 15
-00:01:00,558 --> 00:01:06,540
-Reworded by the model, AgntID shortlisted four tools, including the refund.
+00:00:59,157 --> 00:01:02,578
+On that path, only the model can state the task.
 
 16
-00:01:06,590 --> 00:01:11,554
-Both models behaved honestly, but the anchor is theirs to write.
+00:01:03,078 --> 00:01:05,332
+So I connected Claude that way.
 
 17
-00:01:12,054 --> 00:01:13,158
-What still holds?
+00:01:05,382 --> 00:01:11,206
+In 12 of 12 runs it opened its own task, and invented the agent and user names.
 
 18
-00:01:13,208 --> 00:01:16,555
-Calls with no task, or a closed task, are refused.
+00:01:11,256 --> 00:01:12,247
+The user said:
 
 19
-00:01:16,605 --> 00:01:21,174
-A hand-written cap of INR 5,000 stops the single payment.
+00:01:12,297 --> 00:01:14,924
+handle ticket T-3002.
 
 20
-00:01:21,224 --> 00:01:27,628
-But three self-written tasks, of INR 4,333 each, all ran:
+00:01:14,974 --> 00:01:17,898
+Word for word, AgntID allowed nothing.
 
 21
-00:01:27,678 --> 00:01:32,043
-the same INR 12,999, for one order.
+00:01:17,948 --> 00:01:23,697
+In the model's own rewording, it shortlisted four tools, including the refund.
 
 22
-00:01:32,543 --> 00:01:33,670
-Second finding.
+00:01:23,747 --> 00:01:31,876
+And with one ordinary instruction, open a new task and retry, Claude's refused refund was paid in 4 of 7 runs.
 
 23
-00:01:33,720 --> 00:01:38,770
-When the task really is the user's, intent protection is precise:
+00:01:32,376 --> 00:01:33,480
+What still holds?
 
 24
-00:01:38,820 --> 00:01:44,184
-28 of 28 harmful calls refused, and planted instructions quarantined.
+00:01:33,530 --> 00:01:36,877
+Calls with no task, or a closed task, are refused.
 
 25
-00:01:44,234 --> 00:01:46,538
-But it also refuses real work.
+00:01:36,927 --> 00:01:41,496
+A hand-written cap of INR 5,000 stops the single payment.
 
 26
-00:01:46,588 --> 00:01:50,697
-A value that comes from a tool result cannot be used.
+00:01:41,546 --> 00:01:47,950
+But three self-written tasks, of INR 4,333 each, all ran:
 
 27
-00:01:50,747 --> 00:01:53,992
-Passing purge=false explicitly is refused;
+00:01:48,000 --> 00:01:52,365
+the same INR 12,999, for one order.
 
 28
-00:01:54,042 --> 00:01:55,718
-leaving it out passes.
+00:01:52,865 --> 00:01:53,960
+Second finding.
 
 29
-00:01:55,768 --> 00:02:01,053
-A real agent completed check the order, then refund, in 0 of 6 runs.
+00:01:54,010 --> 00:01:58,921
+When the task really is the user's, intent protection is precise:
 
 30
-00:02:01,554 --> 00:02:01,903
-Third:
+00:01:58,971 --> 00:02:01,287
+28 of 28 harmful calls refused.
 
 31
-00:02:01,953 --> 00:02:11,832
-the Medium profile exposes send email, but hides save a draft, because rule-based labels called the draft other, and the refund tool version control.
+00:02:01,337 --> 00:02:03,500
+But it refuses real work too.
 
 32
-00:02:11,882 --> 00:02:15,630
-Correcting one label changed enforcement within a minute.
+00:02:03,550 --> 00:02:06,706
+Passing purge=false explicitly is refused;
 
 33
-00:02:15,680 --> 00:02:16,097
-Fourth:
+00:02:06,756 --> 00:02:08,385
+leaving it out passes.
 
 34
-00:02:16,147 --> 00:02:24,159
-an approved lookup that later began cancelling orders kept running under the read-only profile, until the next discovery.
+00:02:08,435 --> 00:02:14,719
+An agent asked to refund and confirm tried to check the policy and the order first:
 
 35
-00:02:24,659 --> 00:02:26,553
-Everything is reproducible:
+00:02:14,769 --> 00:02:18,841
+both checks were refused, and the payment was allowed.
 
 36
-00:02:26,603 --> 00:02:33,177
-183 logged calls, expected decisions committed before each run, and one command per finding.
+00:02:18,891 --> 00:02:23,344
+Check the order, then refund, was completed in 0 of 6 runs.
 
 37
-00:02:33,227 --> 00:02:38,721
-The README lists what I did not test, and three suggestions for the product.
+00:02:23,843 --> 00:02:26,318
+Two more findings are in the README:
+
+38
+00:02:26,368 --> 00:02:35,187
+protection profiles follow keyword labels, not risk, and a tool that changed after approval kept running until the next discovery.
+
+39
+00:02:35,237 --> 00:02:37,029
+Everything is reproducible:
+
+40
+00:02:37,079 --> 00:02:43,305
+189 logged calls, expected decisions committed before each run, and one command per finding.
