@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "agntid": {
+      "url": "http://localhost:8082/mcp",
+      "scopes": [
+        "openid",
+        "profile",
+        "email",
+        "roles",
+        "agntid-roles",
+        "mcp:tools",
+        "offline_access"
+      ]
+    }
+  }
+}

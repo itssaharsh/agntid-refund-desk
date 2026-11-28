@@ -1,6 +1,7 @@
 # Dump the Action Classifications table (Access Control -> Advanced) as JSON rows.
-import json, sys
-await page.goto("https://app.agntid.ai/advanced?runtimeId=40b0a38d-2343-47d0-8eb2-58f1f8209b12&mcpTab=discovered", wait_until="domcontentloaded")
+import json, os, sys
+RUNTIME = os.environ["AGNTID_RUNTIME_ID"]   # the runtime's ID, from the portal's Runtimes page
+await page.goto("https://app.agntid.ai/advanced?runtimeId=" + RUNTIME + "&mcpTab=discovered", wait_until="domcontentloaded")
 await page.wait_for_timeout(3000)
 await page.get_by_role("button", name="Refresh", exact=True).click()
 await page.wait_for_timeout(2500)

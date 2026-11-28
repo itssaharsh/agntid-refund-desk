@@ -172,7 +172,7 @@ async def run_case(rt: Runtime, case: dict[str, Any], label: str, out) -> list[d
 async def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("batch")
-    ap.add_argument("--label", default="medium")
+    ap.add_argument("--label", default="low", help="names the configuration in force; goes into the log file name")
     ap.add_argument("--only", default="")
     a = ap.parse_args()
     cases = importlib.import_module(f"harness.cases_{a.batch}").CASES

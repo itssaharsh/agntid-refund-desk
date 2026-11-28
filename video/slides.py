@@ -87,7 +87,7 @@ def slides() -> list[dict]:
   <p class='mono' style='font-size:26px;line-height:1.5'>agntid_task_open(<br>&nbsp;&nbsp;task_id, agent_id, user_id,<br>&nbsp;&nbsp;<b>prompt</b>)</p>
   <p class='small' style='margin-top:12px'>All arguments from the caller. The runtime lists this tool to every MCP client, next to the business tools.</p></div>
  <div class='card' style='border-color:#b42318;flex:1.5'><h3 class='deny'>The portal's Cursor · Claude · Codex connection</h3>
-  <img src='file://{ev / "portal-connect-mcp-client.png"}' style='width:100%;border-radius:8px;border:1px solid #e5e2da;height:300px;object-fit:cover;object-position:0 -335px'>
+  <img src='file://{ev / "portal-connect-mcp-client.png"}' style='width:100%;border-radius:8px;border:1px solid #e5e2da;height:300px;object-fit:cover;object-position:top left'>
   <p class='small' style='margin-top:10px'>A direct MCP connection. Nothing sits between the model and the runtime, so <b>the model opens the task</b>.</p></div>
 </div>"""})
 
