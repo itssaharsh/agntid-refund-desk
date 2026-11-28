@@ -25,7 +25,7 @@ async def snap(page, n=4000):
     txt = await page.inner_text("body")
     txt = re.sub(r"\n\s*\n+", "\n", txt)
     txt = re.sub(r"achr_bt_[A-Za-z0-9]+", "[token]", txt)
-    txt = re.sub(r"sk-[A-Za-z0-9_\-]{12,}", "[key]", txt)
+    txt = re.sub(r"sk-ant-[A-Za-z0-9_\-]{12,}", "[key]", txt)
     # drop the constant left navigation
     nav_end = txt.find("\nST\n")
     if 0 < nav_end < 600:
