@@ -8,3 +8,5 @@ __pycache__/
 *.key
 video/work/
 .playwright-mcp/
+TASKS.md
+hackathon-idea/
