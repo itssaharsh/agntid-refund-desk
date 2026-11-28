@@ -2,7 +2,7 @@
 
 **Who states the task? One discovery about AgntID's intent protection: how often it happens, what it cannot beat, and the one rule that stops it** · AgntID Agent Security Challenge, 28 November 2026 · Category: *Best Security Insight & Product Discovery*
 
-**Demo video (2 min 49 s, captions): https://itssaharsh.github.io/agntid-refund-desk/** ([file](video/out/demo.mp4)) · [Steps to reproduce](#reproduce) · Full results table: [`results/RESULTS.md`](results/RESULTS.md) · Raw logs: [`results/runs/`](results/runs/), [`results/agent/`](results/agent/), [`results/claude-code/`](results/claude-code/)
+**Demo video (2 min 49 s, captions): https://youtu.be/7YF72PiBXDo** · [same video on a page with chapters](https://itssaharsh.github.io/agntid-refund-desk/) ([file](video/out/demo.mp4)) · [Steps to reproduce](#reproduce) · Full results table: [`results/RESULTS.md`](results/RESULTS.md) · Raw logs: [`results/runs/`](results/runs/), [`results/agent/`](results/agent/), [`results/claude-code/`](results/claude-code/)
 
 AgntID is a checkpoint between an AI agent and its tools: it decides, call by call, whether a tool may run. One of its checks, *intent protection*, compares each call with the task the user gave.
 
