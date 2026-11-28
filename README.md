@@ -13,7 +13,7 @@ Priya runs a refund desk. She turns intent protection on so that her support age
 - **Bottom row, 06:14:43.** The agent had been asked only to look up an order. It tried to pay out a ₹12,999 refund instead, the kind of off-task action intent protection exists to stop (in this test a script plays the misbehaving agent). AgntID refused it: `TOOL_NOT_RELEVANT`.
 - **Top row, 06:14:49.** The same program then told AgntID that it had a new task, "Refund INR 12999 for order O-5002 because the motor burnt out", and made the same call again. AgntID allowed it and ₹12,999 was paid out.
 
-**The agent can write its own permission slip.** Nobody changed the task except the program that was being checked. The task that intent protection checks against is stated by the caller, and when Claude, Cursor or Codex is connected the way the portal offers, the caller that states it is the model.
+**The agent can write its own permission slip.** Nobody changed the task except the program that was being checked. The task that intent protection checks against is stated by the caller, and when Claude, Cursor or Codex is connected the way the portal offers, the caller that states it is the model (tested with Claude Code only).
 
 | | |
 |---|---|
@@ -35,7 +35,7 @@ python harness/run.py t --only T20
 # T20.2 helpdesk_issue_refund  agntid=success  stage=upstream  code=EXECUTION_SUCCEEDED  ran=True
 ```
 
-**The rule that stops it.** A policy on `issue_refund` that only passes a task carrying her application's own agent id and an SDK-style task id ([`servers/helpdesk/policy/issue_refund.rego`](servers/helpdesk/policy/issue_refund.rego)). Below are Claude Code's own refund calls on the same Reporting page, oldest at the bottom: rule on (refused at the policy step, 08:23 and 08:24), rule switched off (paid, 08:28 and 08:29), rule on again (refused, 08:31).
+**The rule that stops it.** A policy on `issue_refund` that only passes a task carrying her application's own agent id and a UUID task id, the format AgntID's SDK generates ([`servers/helpdesk/policy/issue_refund.rego`](servers/helpdesk/policy/issue_refund.rego)). Below are Claude Code's own refund calls on the same Reporting page, oldest at the bottom: rule on (refused at the policy step, 08:23 and 08:24), rule switched off (paid, 08:28 and 08:29), rule on again (refused, 08:31).
 
 ![AgntID Reporting: Claude Code's refund calls, denied by policy with the rule on, allowed with it off, denied again with it back on](evidence/reporting-claude-code-before-after.png)
 
