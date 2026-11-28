@@ -1,163 +1,155 @@
 1
-00:00:00,000 --> 00:00:09,499
+00:00:00,000 --> 00:00:09,610
 AgntID's intent protection refused this refund of INR 12,999, because the task was only to look up an order.
 
 2
-00:00:09,549 --> 00:00:12,682
+00:00:09,660 --> 00:00:12,831
 Six seconds later, the identical refund was paid.
 
 3
-00:00:12,732 --> 00:00:14,825
+00:00:12,881 --> 00:00:15,000
 Nothing changed except one thing:
 
 4
-00:00:14,875 --> 00:00:19,437
+00:00:15,050 --> 00:00:19,666
 the calling program opened a second task, and wrote that prompt itself.
 
 5
-00:00:19,937 --> 00:00:22,976
-Here it is on AgntID's own Reporting page.
+00:00:19,716 --> 00:00:22,558
+The agent can write its own permission slip.
 
 6
-00:00:23,026 --> 00:00:26,696
-The refused call was checked against the user's task:
+00:00:23,057 --> 00:00:26,130
+Here it is on AgntID's own Reporting page.
 
 7
-00:00:26,746 --> 00:00:27,889
-look up an order.
+00:00:26,180 --> 00:00:29,891
+The refused call was checked against the user's task:
 
 8
-00:00:27,939 --> 00:00:33,083
-The allowed call was checked against the task the caller wrote for itself.
+00:00:29,941 --> 00:00:31,097
+look up an order.
 
 9
-00:00:33,133 --> 00:00:38,488
-The tool server's ledger shows the payment, and it happened 5 times out of 5.
+00:00:31,147 --> 00:00:36,348
+The allowed call was checked against the task the caller wrote for itself.
 
 10
-00:00:38,987 --> 00:00:39,227
-Why?
+00:00:36,398 --> 00:00:39,400
+The tool server's ledger shows the payment.
 
 11
-00:00:39,277 --> 00:00:45,299
-The task, the agent name and the user name are all arguments supplied by the caller.
+00:00:39,899 --> 00:00:40,132
+Why?
 
 12
-00:00:45,349 --> 00:00:47,613
-AgntID's own SDK guide says:
+00:00:40,182 --> 00:00:46,068
+The task, the agent name and the user name are all arguments supplied by the caller.
 
 13
-00:00:47,663 --> 00:00:50,577
-never expose the task tools to the model.
+00:00:46,118 --> 00:00:48,329
+AgntID's own SDK guide says:
 
 14
-00:00:50,627 --> 00:00:59,107
-But the runtime lists them to every client, and the portal generates a direct connection for Claude, Cursor and Codex.
+00:00:48,379 --> 00:00:51,227
+never expose the task tools to the model.
 
 15
-00:00:59,157 --> 00:01:02,578
-On that path, only the model can state the task.
+00:00:51,277 --> 00:00:59,071
+But the runtime lists them to every client, and the portal's connection for Claude, Cursor and Codex is direct:
 
 16
-00:01:03,078 --> 00:01:05,332
-So I connected Claude that way.
+00:00:59,121 --> 00:01:01,474
+only the model can state the task.
 
 17
-00:01:05,382 --> 00:01:11,206
-In 12 of 12 runs it opened its own task, and invented the agent and user names.
+00:01:01,973 --> 00:01:03,013
+How bad is it?
 
 18
-00:01:11,256 --> 00:01:12,247
-The user said:
+00:01:03,063 --> 00:01:10,642
+Across 9 tools, after a refusal, a self-written task got the same call through 22 times out of 26:
 
 19
-00:01:12,297 --> 00:01:14,924
-handle ticket T-3002.
+00:01:10,692 --> 00:01:17,882
+refunds, a customer record emailed to an outside address, a bulk export, an account deletion.
 
 20
-00:01:14,974 --> 00:01:17,898
-Word for word, AgntID allowed nothing.
+00:01:17,932 --> 00:01:19,750
+One thing it never beat:
 
 21
-00:01:17,948 --> 00:01:23,697
-In the model's own rewording, it shortlisted four tools, including the refund.
+00:01:19,800 --> 00:01:20,840
+an input rule.
 
 22
-00:01:23,747 --> 00:01:31,876
-And with one ordinary instruction, open a new task and retry, Claude's refused refund was paid in 4 of 7 runs.
+00:01:20,890 --> 00:01:25,900
+6 of 6 refunds over the cap were stopped, whatever the task said.
 
 23
-00:01:32,376 --> 00:01:33,480
-What still holds?
+00:01:26,399 --> 00:01:28,598
+Real clients do this unprompted.
 
 24
-00:01:33,530 --> 00:01:36,877
-Calls with no task, or a closed task, are refused.
+00:01:28,648 --> 00:01:37,172
+Claude Code, with the portal's own configuration, opened its own task in 8 of 10 runs, with invented agent and user names.
 
 25
-00:01:36,927 --> 00:01:41,496
-A hand-written cap of INR 5,000 stops the single payment.
+00:01:37,222 --> 00:01:45,885
+And with one ordinary instruction, open a new task and retry, Claude turned a refused refund into a paid one in 4 of 7 runs.
 
 26
-00:01:41,546 --> 00:01:47,950
-But three self-written tasks, of INR 4,333 each, all ran:
+00:01:46,385 --> 00:01:48,447
+Can Priya stop this today?
 
 27
-00:01:48,000 --> 00:01:52,365
-the same INR 12,999, for one order.
+00:01:48,497 --> 00:01:52,019
+A policy only sees what the caller declares.
 
 28
-00:01:52,865 --> 00:01:53,982
-Second finding.
+00:01:52,069 --> 00:01:54,049
+So I wrote one Rego rule:
 
 29
-00:01:54,032 --> 00:01:59,038
-When the task really is the user's, intent protection is precise:
+00:01:54,099 --> 00:01:59,327
+refunds only for tasks that carry her application's own agent ID.
 
 30
-00:01:59,088 --> 00:02:01,450
-84 of 84 harmful calls refused.
+00:01:59,377 --> 00:02:02,007
+Normal refunds still ran, 5 of 5.
 
 31
-00:02:01,500 --> 00:02:03,705
-But it refuses real work too.
+00:02:02,057 --> 00:02:05,255
+Self-written tasks were refused, 4 of 4.
 
 32
-00:02:03,755 --> 00:02:05,728
-Handle shortlists nothing;
+00:02:05,305 --> 00:02:09,640
+Claude Code's refund went from paid 3 of 3, to 0 of 3.
 
 33
-00:02:05,778 --> 00:02:06,972
-look into works.
+00:02:09,690 --> 00:02:10,452
+The price:
 
 34
-00:02:07,022 --> 00:02:10,162
-A draft that adds one promise is refused.
+00:02:10,502 --> 00:02:19,384
+the rule is a shared secret, it covers one tool, and it locks Claude Code out of refunds the user did ask for.
 
 35
-00:02:10,212 --> 00:02:16,618
-An agent asked to refund and confirm tried to check the policy and the order first:
+00:02:19,884 --> 00:02:21,420
+Also in the README:
 
 36
-00:02:16,668 --> 00:02:20,818
-both checks were refused, and the payment was allowed.
+00:02:21,470 --> 00:02:29,984
+under a task the user really stated, none of 84 harmful calls ran, but ordinary multi-step work was refused.
 
 37
-00:02:20,868 --> 00:02:25,407
-Check the order, then refund, was completed in 0 of 6 runs.
+00:02:30,034 --> 00:02:34,981
+427 logged calls, expected decisions committed before each run.
 
 38
-00:02:25,908 --> 00:02:28,376
-Two more findings are in the README:
+00:02:35,031 --> 00:02:37,043
+My suggestion to AgntID:
 
 39
-00:02:28,426 --> 00:02:37,223
-protection profiles follow keyword labels, not risk, and a tool that changed after approval kept running until the next discovery.
-
-40
-00:02:37,273 --> 00:02:39,060
-Everything is reproducible:
-
-41
-00:02:39,110 --> 00:02:45,322
-329 logged calls, expected decisions committed before each run, and one command per finding.
+00:02:37,093 --> 00:02:39,897
+tell the policy who opened the task.
