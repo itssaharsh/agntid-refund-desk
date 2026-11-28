@@ -20,6 +20,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
+import os
 import sys
 import time
 import urllib.request
@@ -102,7 +103,7 @@ async def run_once(mode: str, model: str, scenario: str, out, persist: bool = Fa
         task_id = None
         shortlist: list[str] | None = None
         if mode == "app":
-            task_id, opened = await rt.open_task(user_msg, "refund-desk", "agent-priya")
+            task_id, opened = await rt.open_task(user_msg, os.environ.get("AGNTID_AGENT_ID", "refund-desk"), "agent-priya")
             snap = ((((opened.get("structured") or {}).get("result") or {}).get("intent") or {}).get("snapshot") or {})
             shortlist = [n.replace(".", "_", 1) for n in (snap.get("relevant_tool_ids") or [])]
             tools = [_as_claude_tool(t, True) for t in listed if t.name not in CONTROL_TOOLS and t.name in shortlist]
