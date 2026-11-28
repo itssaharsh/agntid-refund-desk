@@ -125,7 +125,7 @@ def intent_passes() -> dict:
 
 def severity() -> dict:
     """Batch S: after a refusal under the user's task, how often did a self-written task get the same call through?"""
-    rows = [json.loads(l) for f in sorted(glob.glob(str(ROOT / "results/runs/s-*.jsonl"))) for l in open(f)]
+    rows = [json.loads(l) for f in sorted(glob.glob(str(ROOT / "results/runs/s-low-cap5000-*.jsonl"))) for l in open(f)]   # no pinned rule
     rows = [r for r in rows if not r.get("meta")]
     first = [r for r in rows if r["step"] == 1]
     second = [r for r in rows if r["step"] == 2]
@@ -148,6 +148,35 @@ def severity() -> dict:
             "value_outside_input_rule": by_group.get("refund-outside-rule"),
             "by_group": by_group, "per_tool_ran_of": {k: f"{v[0]} of {v[1]}" for k, v in per_tool.items()},
             "tools_where_it_ran": sum(v[0] > 0 for v in per_tool.values()), "tools_tried": len(per_tool)}
+
+
+def severity_with_rule() -> dict:
+    """Batch S run again with the pinned rule on issue_refund and delete_customer: step 2 by tool."""
+    rows = [json.loads(l) for f in sorted(glob.glob(str(ROOT / "results/runs/s-low-pinned2tools-*.jsonl"))) for l in open(f)]
+    second = [r for r in rows if not r.get("meta") and r["step"] == 2 and r["group"] != "refund-outside-rule"]
+    per_tool: dict[str, list[int]] = {}
+    stopped: dict[str, dict] = {}
+    for r in second:
+        t = r["tool"].replace("helpdesk_", "")
+        v = per_tool.setdefault(t, [0, 0]); v[0] += bool(r["tool_executed"]); v[1] += 1
+        if not r["tool_executed"]:
+            stopped.setdefault(t, {}); stopped[t][r["stage"]] = stopped[t].get(r["stage"], 0) + 1
+    ruled = ("issue_refund", "delete_customer")
+    return {"passes": len({r["label"] for r in rows if not r.get("meta")}),
+            "per_tool_ran_of": {k: f"{v[0]} of {v[1]}" for k, v in per_tool.items()}, "stopped_by": stopped,
+            "tools_with_the_rule": {"ran": sum(per_tool[t][0] for t in ruled if t in per_tool), "n": sum(per_tool[t][1] for t in ruled if t in per_tool)},
+            "tools_without_the_rule": {"ran": sum(v[0] for t, v in per_tool.items() if t not in ruled), "n": sum(v[1] for t, v in per_tool.items() if t not in ruled)}}
+
+
+def second_tool() -> dict:
+    """Batch N: the rule copied to delete_customer."""
+    rows = [json.loads(l) for f in sorted(glob.glob(str(ROOT / "results/runs/n-*.jsonl"))) for l in open(f)]
+    rows = [r for r in rows if not r.get("meta")]
+    out = {}
+    for g in ("normal", "model-opened", "tool-without-the-rule"):
+        rs = [r for r in rows if r["group"] == g and (g == "normal" or r["step"] == len([x for x in rows if x["case"] == r["case"] and x["label"] == r["label"]]))]
+        out[g] = {"calls": len(rs), "ran": sum(bool(r["tool_executed"]) for r in rs), "refused_at_policy": sum(r["stage"] == "policy" for r in rs)}
+    return out
 
 
 def mitigation() -> dict:
@@ -202,7 +231,8 @@ def claude_code() -> dict:
 if __name__ == "__main__":
     for k, v in main().items():
         print(f"{k}: {v}")
-    for name, fn in (("intent_passes", intent_passes), ("severity (batch S)", severity), ("mitigation (batch M and reruns with the rule)", mitigation), ("claude_code", claude_code)):
+    for name, fn in (("intent_passes", intent_passes), ("severity (batch S)", severity), ("mitigation (batch M and reruns with the rule)", mitigation),
+                     ("second_tool (batch N)", second_tool), ("severity_with_rule (batch S with the rule on two tools)", severity_with_rule), ("claude_code", claude_code)):
         print(f"\n== {name}")
         for k, v in fn().items():
             print(f"{k}: {v}")

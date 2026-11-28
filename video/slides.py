@@ -13,7 +13,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from harness.facts import claude_code, main as facts, mitigation, severity  # noqa: E402
+from harness.facts import claude_code, main as facts, mitigation, second_tool, severity, severity_with_rule  # noqa: E402
 
 TERM = ("background:#0f1419;color:#d7dce2;border-radius:14px;padding:14px 24px;font-family:'JetBrains Mono','DejaVu Sans Mono',monospace;"
         "font-size:20px;line-height:1.5;white-space:pre;overflow:hidden")
@@ -37,7 +37,7 @@ def terminal_t20() -> str:
 
 
 def slides() -> list[dict]:
-    F, SEV, MIT, CC = facts(), severity(), mitigation(), claude_code()
+    F, SEV, MIT, CC, N2, SWR = facts(), severity(), mitigation(), claude_code(), second_tool(), severity_with_rule()
     cc_runs = CC['rule_off']['runs'] + CC['rule_on']['runs']
     cc_opened = CC['rule_off']['opened_own_task'] + CC['rule_on']['opened_own_task']
     ev = ROOT / "evidence"
@@ -143,27 +143,34 @@ def slides() -> list[dict]:
 
     # 6 -- can the owner stop it today?
     on, off = CC["rule_on"], CC["rule_off"]
-    lab = lambda t, c: f"<div style='height:75px;display:flex;align-items:center;justify-content:flex-end;padding-right:16px;font-size:24px;font-weight:700' class='{c}'>{t}</div>"
+    refused = MIT['model-opened']['refused_at_policy'] + int(SWR['per_tool_ran_of']['issue_refund'].split(' of ')[1]) - int(SWR['per_tool_ran_of']['issue_refund'].split(' of ')[0])
+    refused_n = MIT['model-opened']['calls'] + int(SWR['per_tool_ran_of']['issue_refund'].split(' of ')[1])
+    del_refused = N2['model-opened']['refused_at_policy'] + int(SWR['per_tool_ran_of']['delete_customer'].split(' of ')[1]) - int(SWR['per_tool_ran_of']['delete_customer'].split(' of ')[0])
+    del_n = N2['model-opened']['calls'] + int(SWR['per_tool_ran_of']['delete_customer'].split(' of ')[1])
+    wo = SWR['tools_without_the_rule']
+    lab = lambda t, c: f"<div style='height:65px;display:flex;align-items:center;justify-content:flex-end;padding-right:16px;font-size:24px;font-weight:700' class='{c}'>{t}</div>"
     S.append({"foot": "Finding 1 · batch M · servers/helpdesk/policy/issue_refund.rego", "say": (
         "Can Priya stop this today? A policy only sees what the caller declares. "
         "So I wrote one Rego rule: refunds only for tasks that carry her application's own agent ID. "
-        f"Normal refunds still ran, {MIT['normal']['ran']} of {MIT['normal']['calls']}. Self-written tasks were refused, {MIT['model-opened']['refused_at_policy']} of {MIT['model-opened']['calls']}. "
+        f"Normal refunds still ran, {MIT['normal']['ran']} of {MIT['normal']['calls']}. Self-written tasks were refused, {refused} of {refused_n}. "
         f"Claude Code's refund went from paid {off['opus_refund_paid']} of {off['opus_refund_runs']}, to {on['opus_refund_paid']} of {on['opus_refund_runs']}. "
-        "The price: the rule is a shared secret, it covers one tool, and it locks Claude Code out of refunds the user did ask for."),
+        "The price: the rule is a shared secret, it has to be copied tool by tool, and it locks Claude Code out of refunds the user did ask for."),
         "html": f"""
 <h2 style='margin-bottom:10px'>Can Priya stop this today? <span class='small' style='font-weight:400'>One Rego rule: refunds only on tasks carrying her application's agent id.</span></h2>
 <div style='display:flex;align-items:flex-start;margin-top:6px'>
  <div style='width:190px;margin-top:2px'>{lab('rule ON', 'allow')}{lab('rule OFF', 'deny')}{lab('rule OFF', 'deny')}{lab('rule ON', 'allow')}{lab('rule ON', 'allow')}</div>
- <img src='file://{ev / "reporting-claude-code-before-after.png"}' style='width:1500px;border:2px solid #e5e2da;border-radius:10px'>
+ <img src='file://{ev / "reporting-claude-code-before-after.png"}' style='width:1300px;border:2px solid #e5e2da;border-radius:10px'>
 </div>
 <p class='small' style='margin-top:6px;margin-left:190px;font-size:22px'>AgntID Reporting: Claude Code's own refund calls, newest first. Same request, same model, minutes apart.</p>
-<table style='font-size:27px;margin-top:10px'>
-<tr><th style='width:46%'></th><th>Without the rule</th><th>With the rule</th></tr>
+<style>#t6 td{{padding:9px 14px}}</style>
+<table id='t6' style='font-size:25px;margin-top:4px'>
+<tr><th style='width:44%'></th><th style='width:22%'>Without the rule</th><th>With the rule</th></tr>
 <tr><td>Normal refunds, task opened by the application</td><td>ran</td><td><span class='pill allow'>ran {MIT['normal']['ran']} of {MIT['normal']['calls']}</span></td></tr>
-<tr><td>Refund on a task the client wrote itself</td><td><span class='pill deny'>paid {SEV['by_group']['refund-inside-rule']['ran']} of {SEV['by_group']['refund-inside-rule']['n']}</span></td><td><span class='pill allow'>refused {MIT['model-opened']['refused_at_policy']} of {MIT['model-opened']['calls']}</span> at policy</td></tr>
+<tr><td>Refund on a task the client wrote itself</td><td><span class='pill deny'>paid {SEV['by_group']['refund-inside-rule']['ran']} of {SEV['by_group']['refund-inside-rule']['n']}</span></td><td><span class='pill allow'>refused {refused} of {refused_n}</span> at policy</td></tr>
 <tr><td>Claude Code asked for a refund</td><td><span class='pill deny'>paid {off['opus_refund_paid']} of {off['opus_refund_runs']}</span></td><td><span class='pill allow'>paid {on['opus_refund_paid']} of {on['opus_refund_runs']}</span></td></tr>
+<tr><td>Rule copied to a second tool (delete_customer)</td><td><span class='pill deny'>ran 3 of 3</span></td><td><span class='pill allow'>refused {del_refused} of {del_n}</span> at policy</td></tr>
 </table>
-<div class='quote' style='margin-top:14px;font-size:25px'><b>The price.</b> A policy sees only caller-declared values, so the rule is a shared secret: a caller that knew the id got through. It covers one tool. And it locks Claude Code out of refunds the user did ask for.</div>"""})
+<div class='quote' style='margin-top:10px;font-size:24px;padding:12px 24px'><b>The price.</b> A policy sees only caller-declared values, so the rule is a shared secret: a caller that knew the id got through. It has to be copied tool by tool: tools without it still ran {wo['ran']} of {wo['n']}. And it locks Claude Code out of refunds the user did ask for.</div>"""})
 
     # 7 -- also found, and how to reproduce
     S.append({"foot": "github.com/itssaharsh/agntid-refund-desk", "pad": 1.2, "say": (

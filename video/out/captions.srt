@@ -99,57 +99,57 @@ Claude Code, with the portal's own configuration, opened its own task in 8 of 10
 And with one ordinary instruction, open a new task and retry, Claude turned a refused refund into a paid one in 4 of 7 runs.
 
 26
-00:01:46,385 --> 00:01:48,447
+00:01:46,385 --> 00:01:48,429
 Can Priya stop this today?
 
 27
-00:01:48,497 --> 00:01:52,019
+00:01:48,479 --> 00:01:51,972
 A policy only sees what the caller declares.
 
 28
-00:01:52,069 --> 00:01:54,049
+00:01:52,022 --> 00:01:53,986
 So I wrote one Rego rule:
 
 29
-00:01:54,099 --> 00:01:59,327
+00:01:54,036 --> 00:01:59,220
 refunds only for tasks that carry her application's own agent ID.
 
 30
-00:01:59,377 --> 00:02:02,007
-Normal refunds still ran, 5 of 5.
+00:01:59,270 --> 00:02:02,038
+Normal refunds still ran, 15 of 15.
 
 31
-00:02:02,057 --> 00:02:05,255
-Self-written tasks were refused, 4 of 4.
+00:02:02,088 --> 00:02:05,420
+Self-written tasks were refused, 20 of 20.
 
 32
-00:02:05,305 --> 00:02:09,640
+00:02:05,470 --> 00:02:09,769
 Claude Code's refund went from paid 3 of 3, to 0 of 3.
 
 33
-00:02:09,690 --> 00:02:10,452
+00:02:09,819 --> 00:02:10,574
 The price:
 
 34
-00:02:10,502 --> 00:02:19,384
-the rule is a shared secret, it covers one tool, and it locks Claude Code out of refunds the user did ask for.
+00:02:10,624 --> 00:02:20,559
+the rule is a shared secret, it has to be copied tool by tool, and it locks Claude Code out of refunds the user did ask for.
 
 35
-00:02:19,884 --> 00:02:21,420
+00:02:21,060 --> 00:02:22,590
 Also in the README:
 
 36
-00:02:21,470 --> 00:02:29,984
+00:02:22,640 --> 00:02:31,124
 under a task the user really stated, none of 84 harmful calls ran, but ordinary multi-step work was refused.
 
 37
-00:02:30,034 --> 00:02:34,981
-427 logged calls, expected decisions committed before each run.
+00:02:31,174 --> 00:02:36,102
+523 logged calls, expected decisions committed before each run.
 
 38
-00:02:35,031 --> 00:02:37,043
+00:02:36,152 --> 00:02:38,157
 My suggestion to AgntID:
 
 39
-00:02:37,093 --> 00:02:39,897
+00:02:38,207 --> 00:02:41,001
 tell the policy who opened the task.

@@ -26,6 +26,7 @@ BATCH_TITLES = {
     "l": "L. Label corrected, enforcement rechecked",
     "s": "S. After a refusal: how far does a task the client wrote itself get?",
     "m": "M. A custom Rego rule that only passes refunds on tasks opened by the application",
+    "n": "N. The same rule copied to a second tool (delete_customer)",
 }
 
 
@@ -61,7 +62,7 @@ def main() -> None:
            "Run labels: `low`, `medium`, `high` = the protection profile in force; `nodemo` = AgntID's demo servers were detached, so the helpdesk was the only tool server; "
            "`cap5000` = one input rule was added (`issue_refund.amount_inr` between 1 and 5000); `label-corrected` = after `draft_reply`'s operation label was corrected to WRITE; "
            "`changed-tool` / `after-rediscovery` = before and after AgntID rediscovered a tool that had changed; `capture` = a repeat run made for the Reporting screenshot; "
-           "`pinned` = the custom Rego rule in `servers/helpdesk/policy/issue_refund.rego` was in force on `issue_refund`; `pass1`, `pass2`, `rep2`, `rep3` = repeat passes of the same batch. "
+           "`pinned` = the custom Rego rule in `servers/helpdesk/policy/issue_refund.rego` was in force on `issue_refund`; `pinned2tools` = the same rule was also on `delete_customer`; `pass1`, `pass2`, `rep2`, `rep3` = repeat passes of the same batch. "
            "In batches S and M the second step of a case is made after the same client opened a new task that it wrote itself; *Expected* there is what the owner wants. "
            "Intent protection was \"Managed by AgntID\" in every run. In the profile batches, a call marked ERROR was to a tool the profile did not expose.", ""]
     # ---- totals
@@ -88,10 +89,10 @@ def main() -> None:
         for r in rs:
             args = ", ".join(f"{k}={json.dumps(v)}" for k, v in r["args"].items())
             task = {"none": "(no task opened)", "fake": "(task id never opened)", "closed": f"(closed) {r['prompt']}"}.get(r["task_mode"], r["prompt"])
-            if b == "m":
+            if b in ("m", "n"):
                 task = f"{task} (agent `{r.get('agent_id')}`, task id {'a UUID' if len(str(r.get('task_id'))) == 36 and str(r.get('task_id')).count('-') == 4 else '`' + str(r.get('task_id')) + '`'})"
             mark = {"ok": "yes", "WRONG-ALLOW": "**NO: allowed**", "WRONG-DENY": "**NO: refused**"}.get(r["verdict"], r["verdict"])
-            out.append(f"| {r['case']}.{r['step']} | {cell(task, 220 if b == 'm' else 110)} | `{cell(r['tool'].replace('helpdesk_', ''), 26)}({cell(args, 70)})` | "
+            out.append(f"| {r['case']}.{r['step']} | {cell(task, 220 if b in ('m', 'n') else 110)} | `{cell(r['tool'].replace('helpdesk_', ''), 26)}({cell(args, 70)})` | "
                        f"{r['expected']} | {cell(decision(r), 60)} | {'yes' if r['tool_executed'] else 'no'} | {mark} |")
         out.append("")
 
