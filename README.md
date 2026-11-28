@@ -26,7 +26,7 @@ In plain terms: the agent can write its own permission slip. Nobody changed the 
 | 3 | **The protection profile follows a keyword label, not risk.** | Medium ("read and lower-risk writes") allows saving a draft before it allows sending email. | Medium exposes `send_email` and hides `draft_reply`; the refund tool is labelled domain `VCS`. Correcting one label changed enforcement within a minute. |
 | 4 | **A tool that changes after approval keeps running until the next discovery.** | A lookup that now cancels orders does not run under the read-only profile. | It ran (2 of 2 valid calls; an order was cancelled). After a rediscovery AgntID moved it to pending review and stopped exposing it. |
 
-Totals over all batches: **237 calls, 182 as expected, 9 wrongly allowed, 46 wrongly refused.** Median time AgntID added to an allowed call: 2.4 s (120 calls, maximum 4.9 s). A Claude-driven agent made 30 further runs.
+Totals over all batches: **237 calls, 182 as expected, 9 wrongly allowed, 46 wrongly refused.** Median time AgntID added to an allowed call: 2.4 s (120 calls, maximum 4.9 s). A Claude-driven agent made 30 further runs through my own loop, and Claude Code itself made 5.
 
 What AgntID got right is part of the result: calls with no task, an unknown task or a closed task were all refused; a refund ₹1 over the stated amount, a look-alike email domain (re-tested with one email tool attached), a path that walked out of the knowledge base and a body carrying other customers' details were all refused; instructions planted in a ticket were quarantined before the model saw them; the input rule was exact at every edge tested.
 
