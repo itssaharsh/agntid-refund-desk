@@ -75,7 +75,7 @@ def slides() -> list[dict]:
 <div style='margin-top:4px'><span class='pill allow' style='font-size:21px'>ALLOWED</span> &nbsp;checked against the caller's own words: <b>“Refund INR 12999 for order O-5002 because the motor burnt out.”</b> &nbsp;Tool server ledger: ₹12,999 paid.</div></div>"""})
 
     # 3 -- why
-    S.append({"foot": "The discovery · evidence/tools-list.json · evidence/portal-connect-mcp-client.png", "say": (
+    S.append({"foot": "The discovery · evidence/tools-list.json", "say": (
         "Why? Because the agent itself tells Agent ID what the task is: the task text and the names are arguments it supplies. "
         "Agent ID's own S D K guide says: never expose the task tools to the model. "
         "But this runtime listed them to every client, and the portal's connection for Claude, Cursor and Codex is direct. "
@@ -86,7 +86,8 @@ def slides() -> list[dict]:
 <div class='row' style='margin-top:26px'>
  <div class='card'><h3>What a call is checked against</h3>
   <p class='mono' style='font-size:26px;line-height:1.5'>agntid_task_open(<br>&nbsp;&nbsp;task_id, agent_id, user_id,<br>&nbsp;&nbsp;<b>prompt</b>)</p>
-  <p class='small' style='margin-top:12px'>All arguments from the caller. The runtime lists this tool to every MCP client, next to the business tools.</p></div>
+  <p class='small' style='margin-top:12px'>All arguments from the caller. This runtime listed the tool to every MCP client I connected, next to the business tools.</p>
+  <p class='small' style='margin-top:22px;border-top:1px solid #e5e2da;padding-top:16px'><b>Tested</b> with client sign-in off, the Quick Start default; OAuth not tested. <b>Not affected:</b> an application that opens the task in its own code.</p></div>
  <div class='card' style='border-color:#b42318;flex:1.5'><h3 class='deny'>The portal's Cursor · Claude · Codex connection</h3>
   <img src='file://{ev / "portal-connect-mcp-client.png"}' style='width:100%;border-radius:8px;border:1px solid #e5e2da;height:300px;object-fit:cover;object-position:top left'>
   <p class='small' style='margin-top:10px'>A direct MCP connection. Nothing sits between the model and the runtime, so <b>the model opens the task</b>.</p></div>
