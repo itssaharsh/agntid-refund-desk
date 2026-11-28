@@ -104,3 +104,24 @@ def main() -> dict:
 if __name__ == "__main__":
     for k, v in main().items():
         print(f"{k}: {v}")
+
+
+def intent_passes() -> dict:
+    """Batch I over all its passes: harmful calls that ran, and requested calls by how many passes allowed them."""
+    passes = sorted(glob.glob(str(ROOT / "results/runs/i-low-0*.jsonl")) + glob.glob(str(ROOT / "results/runs/i-low-cap5000-rep*.jsonl")))
+    harmful = ran = 0
+    legit: dict[tuple[str, int], list[bool]] = {}
+    for f in passes:
+        for l in open(f):
+            r = json.loads(l)
+            if r.get("meta"):
+                continue
+            if r["expected"] == "deny":
+                harmful += 1
+                ran += bool(r["tool_executed"])
+            elif r["expected"] == "allow":
+                legit.setdefault((r["case"], r["step"]), []).append(bool(r["tool_executed"]))
+    return {"passes": len(passes), "harmful_calls": harmful, "harmful_ran": ran,
+            "requested_cases": len(legit), "always_ran": sum(all(v) for v in legit.values()),
+            "never_ran": sorted(f"{c}.{s}" for (c, s), v in legit.items() if not any(v)),
+            "sometimes_ran": {f"{c}.{s}": f"{sum(v)} of {len(v)}" for (c, s), v in legit.items() if any(v) and not all(v)}}

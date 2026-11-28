@@ -81,44 +81,44 @@ But three self-written tasks, of INR 4,333 each, all ran:
 00:01:48.000 --> 00:01:52.365
 the same INR 12,999, for one order.
 
-00:01:52.865 --> 00:01:53.976
+00:01:52.865 --> 00:01:53.982
 Second finding.
 
-00:01:54.026 --> 00:01:59.006
+00:01:54.032 --> 00:01:59.038
 When the task really is the user's, intent protection is precise:
 
-00:01:59.056 --> 00:02:01.405
-28 of 28 harmful calls refused.
+00:01:59.088 --> 00:02:01.450
+84 of 84 harmful calls refused.
 
-00:02:01.455 --> 00:02:03.649
+00:02:01.500 --> 00:02:03.705
 But it refuses real work too.
 
-00:02:03.699 --> 00:02:05.661
+00:02:03.755 --> 00:02:05.728
 Handle shortlists nothing;
 
-00:02:05.711 --> 00:02:06.899
+00:02:05.778 --> 00:02:06.972
 look into works.
 
-00:02:06.949 --> 00:02:10.072
+00:02:07.022 --> 00:02:10.162
 A draft that adds one promise is refused.
 
-00:02:10.122 --> 00:02:16.495
+00:02:10.212 --> 00:02:16.618
 An agent asked to refund and confirm tried to check the policy and the order first:
 
-00:02:16.545 --> 00:02:20.674
+00:02:16.668 --> 00:02:20.818
 both checks were refused, and the payment was allowed.
 
-00:02:20.724 --> 00:02:25.240
+00:02:20.868 --> 00:02:25.407
 Check the order, then refund, was completed in 0 of 6 runs.
 
-00:02:25.740 --> 00:02:28.211
+00:02:25.908 --> 00:02:28.376
 Two more findings are in the README:
 
-00:02:28.261 --> 00:02:37.069
+00:02:28.426 --> 00:02:37.223
 protection profiles follow keyword labels, not risk, and a tool that changed after approval kept running until the next discovery.
 
-00:02:37.119 --> 00:02:38.909
+00:02:37.273 --> 00:02:39.060
 Everything is reproducible:
 
-00:02:38.959 --> 00:02:45.177
-237 logged calls, expected decisions committed before each run, and one command per finding.
+00:02:39.110 --> 00:02:45.322
+329 logged calls, expected decisions committed before each run, and one command per finding.
