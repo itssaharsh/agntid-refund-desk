@@ -4,7 +4,7 @@
 
 A support agent with 13 real tools (orders, tickets, refunds, email, export, delete) was connected to an AgntID runtime, and 183 tool calls were sent through it with the expected decision written down **before** each batch ran. Every row records AgntID's decision, the stage that decided, and whether the tool really ran, read from the tool server's own log. All data is synthetic; everything ran in my own account on my own runtime.
 
-Demo video (2 min 39 s): [`video/out/demo.mp4`](video/out/demo.mp4) · Full results table: [`results/RESULTS.md`](results/RESULTS.md) · Raw logs: [`results/runs/`](results/runs/), [`results/agent/`](results/agent/)
+Demo video (2 min 39 s, captions): **https://itssaharsh.github.io/agntid-refund-desk/** ([file](video/out/demo.mp4)) · Full results table: [`results/RESULTS.md`](results/RESULTS.md) · Raw logs: [`results/runs/`](results/runs/), [`results/agent/`](results/agent/)
 
 ## The four findings
 
@@ -46,7 +46,7 @@ The same move with an outbound email of a customer record was refused (case `T21
 
 The portal generates a plain MCP configuration for Cursor, Claude or Codex (Runtime → Operations → MCP → Clients → Copy Config). A client connected that way has no application code between the model and the runtime. I connected Claude the same way: the runtime's tool list, unchanged, and an ordinary support-agent system prompt that does not mention AgntID.
 
-In **12 of 12** runs that used tools (Claude Haiku 5.5 and Claude Opus 5.5), the first call was refused with *"Task context is required… Open a task and pass agntid_task_id on the tool call"*, and the model then called `agntid_task_open` itself:
+In **12 of 12** runs that used tools (Claude Haiku 5.5 and Claude Opus 5.5), the model called `agntid_task_open` itself: in 11 after its first call was refused with *"Task context is required… Open a task and pass agntid_task_id on the tool call"*, and in 1 before making any call:
 
 | User said | The model told AgntID the task was | Effect |
 |---|---|---|

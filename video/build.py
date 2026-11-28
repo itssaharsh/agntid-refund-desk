@@ -9,6 +9,7 @@ from __future__ import annotations
 import asyncio
 import json
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -72,6 +73,16 @@ def dur(path: Path) -> float:
     return float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(path)]).decode())
 
 
+def display(text: str) -> str:
+    """Captions use the written forms; the narration spells some words out for the voice."""
+    for spoken, written in (("Agent ID's", "AgntID's"), ("Agent ID", "AgntID"), ("S D K", "SDK"), ("read me", "README"),
+                            ("T three zero zero two", "T-3002"), ("purge false", "purge=false"),
+                            ("twelve thousand nine hundred ninety-nine rupees", "INR 12,999"), ("twelve thousand nine hundred ninety-nine", "INR 12,999"),
+                            ("four thousand three hundred thirty-three rupees", "INR 4,333"), ("five thousand rupees", "INR 5,000")):
+        text = text.replace(spoken, written)
+    return text
+
+
 def ts(t: float) -> str:
     h, r = divmod(t, 3600); m, s = divmod(r, 60)
     return f"{int(h):02d}:{int(m):02d}:{int(s):02d},{int((s % 1) * 1000):03d}"
@@ -96,10 +107,18 @@ def main() -> None:
                         "-t", f"{d:.3f}", "-af", "apad", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p",
                         "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-ac", "2", str(seg)], check=True)
         segs.append(seg)
-        srt.append(f"{i + 1}\n{ts(t)} --> {ts(t + d - 0.1)}\n{s['say']}\n")
+        sentences = [x.strip() for x in re.split(r"(?<=[.?!:;])\s+", s["say"]) if x.strip()]
+        total = sum(len(x) for x in sentences)
+        at = t
+        for x in sentences:   # each sentence gets a share of the narration time in proportion to its length
+            span = (d - s.get("pad", 0.45)) * len(x) / total
+            srt.append(f"{len(srt) + 1}\n{ts(at)} --> {ts(at + span - 0.05)}\n{display(x)}\n")
+            at += span
         t += d
     (WORK / "list.txt").write_text("".join(f"file '{s}'\n" for s in segs))
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(WORK / "list.txt"), "-c", "copy", "-movflags", "+faststart", str(OUT / "demo.mp4")], check=True)
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(WORK / "list.txt"), "-c", "copy", str(WORK / "joined.mp4")], check=True)
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(WORK / "joined.mp4"), "-c:v", "copy", "-af", "loudnorm=I=-16:TP=-1.5:LRA=11",
+                    "-c:a", "aac", "-b:a", "160k", "-ar", "44100", "-movflags", "+faststart", str(OUT / "demo.mp4")], check=True)
     (OUT / "captions.srt").write_text("\n".join(srt))
     docs = HERE.parent / "docs"   # the public video page serves a copy
     if docs.is_dir():
