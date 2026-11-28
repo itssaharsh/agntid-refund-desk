@@ -101,6 +101,15 @@ def main() -> None:
     (WORK / "list.txt").write_text("".join(f"file '{s}'\n" for s in segs))
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(WORK / "list.txt"), "-c", "copy", "-movflags", "+faststart", str(OUT / "demo.mp4")], check=True)
     (OUT / "captions.srt").write_text("\n".join(srt))
+    docs = HERE.parent / "docs"   # the public video page serves a copy
+    if docs.is_dir():
+        import shutil
+        shutil.copy(OUT / "demo.mp4", docs / "demo.mp4")
+        vtt = ["WEBVTT", ""]
+        for block in "\n".join(srt).strip().split("\n\n"):
+            lines = block.split("\n")
+            vtt += [lines[1].replace(",", "."), " ".join(lines[2:]), ""]
+        (docs / "captions.vtt").write_text("\n".join(vtt))
     print(f"{len(S)} slides, {t:.1f} s ({int(t // 60)}:{int(t % 60):02d}) -> {OUT / 'demo.mp4'}")
     json.dump([{"slide": i, "seconds": round(dur(WORK / f's{i:02d}.mp3'), 1), "say": s["say"]} for i, s in enumerate(S)], open(WORK / "timing.json", "w"), indent=1)
 

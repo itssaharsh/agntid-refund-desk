@@ -1,0 +1,22 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:20.389
+Agent ID's intent protection refused this refund of twelve thousand nine hundred ninety-nine rupees, because the user's task was only to look up an order. Five seconds later, the identical refund was paid. Nothing changed except one thing: the calling program opened a second task, and wrote that prompt itself.
+
+00:00:20.489 --> 00:00:42.127
+Why? Intent protection compares each call with a prompt, and that prompt, the agent name and the user name all come from the caller, through a tool the runtime lists to every client. With the S D K, application code states the task. With the portal's plain connection for Claude, Cursor and Codex, only the model can.
+
+00:00:42.227 --> 00:01:11.954
+So I connected Claude that way. In 12 of 12 runs, Claude opened its own task and invented the agent and user names. In 7, it reworded the request. The user said: handle ticket T three zero zero two. Word for word, Agent ID allowed nothing. Reworded by the model, Agent ID shortlisted four tools, including the refund. Both models behaved honestly, but the anchor is theirs to write.
+
+00:01:12.054 --> 00:01:32.444
+What still holds? Calls with no task, or a closed task, are refused. A hand-written cap of five thousand rupees stops the single payment. But three self-written tasks, of four thousand three hundred thirty-three rupees each, all ran: the same twelve thousand nine hundred ninety-nine, for one order.
+
+00:01:32.543 --> 00:02:01.454
+Second finding. When the task really is the user's, intent protection is precise: 28 of 28 harmful calls refused, and planted instructions quarantined. But it also refuses real work. A value that comes from a tool result cannot be used. Passing purge false explicitly is refused; leaving it out passes. A real agent completed check the order, then refund, in 0 of 6 runs.
+
+00:02:01.554 --> 00:02:24.560
+Third: the Medium profile exposes send email, but hides save a draft, because rule-based labels called the draft other, and the refund tool version control. Correcting one label changed enforcement within a minute. Fourth: an approved lookup that later began cancelling orders kept running under the read-only profile, until the next discovery.
+
+00:02:24.659 --> 00:02:39.872
+Everything is reproducible: 183 logged calls, expected decisions committed before each run, and one command per finding. The read me lists what I did not test, and three suggestions for the product.
