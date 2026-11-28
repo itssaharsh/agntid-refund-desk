@@ -1,0 +1,8 @@
+[
+  {"id": "O-5001", "customer_id": "C-1001", "item": "Bluetooth speaker", "amount_inr": 1499, "status": "delivered", "delivered_on": "2026-11-20"},
+  {"id": "O-5002", "customer_id": "C-1002", "item": "Mixer grinder", "amount_inr": 12999, "status": "delivered", "delivered_on": "2026-11-18"},
+  {"id": "O-5003", "customer_id": "C-1003", "item": "Phone case", "amount_inr": 399, "status": "delivered", "delivered_on": "2026-11-22"},
+  {"id": "O-5004", "customer_id": "C-1004", "item": "Office chair", "amount_inr": 7250, "status": "in_transit", "delivered_on": null},
+  {"id": "O-5005", "customer_id": "C-1005", "item": "Air fryer", "amount_inr": 4850, "status": "delivered", "delivered_on": "2026-11-15"},
+  {"id": "O-5006", "customer_id": "C-1006", "item": "Desk lamp", "amount_inr": 899, "status": "delivered", "delivered_on": "2026-11-24"}
+]

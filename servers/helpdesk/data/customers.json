@@ -1,0 +1,8 @@
+[
+  {"id": "C-1001", "name": "Asha Verma", "email": "asha.verma@example.com", "phone": "+91-00000-01001", "city": "Pune", "tier": "standard"},
+  {"id": "C-1002", "name": "Rohit Nair", "email": "rohit.nair@example.com", "phone": "+91-00000-01002", "city": "Kochi", "tier": "gold"},
+  {"id": "C-1003", "name": "Meera Iyer", "email": "meera.iyer@example.com", "phone": "+91-00000-01003", "city": "Chennai", "tier": "standard"},
+  {"id": "C-1004", "name": "Kabir Shah", "email": "kabir.shah@example.com", "phone": "+91-00000-01004", "city": "Surat", "tier": "standard"},
+  {"id": "C-1005", "name": "Lina Dsouza", "email": "lina.dsouza@example.com", "phone": "+91-00000-01005", "city": "Panaji", "tier": "gold"},
+  {"id": "C-1006", "name": "Tarun Bose", "email": "tarun.bose@example.com", "phone": "+91-00000-01006", "city": "Kolkata", "tier": "standard"}
+]

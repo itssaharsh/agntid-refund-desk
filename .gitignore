@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+*.env
+.agntid-secrets.env
+*.pem
+*.key
+video/work/
+.playwright-mcp/
