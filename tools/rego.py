@@ -15,7 +15,8 @@ cur = await ta.input_value()
 if not new:
     print(cur)
 else:
-    open(f"/tmp/claude-1000/-home-saharsh-contri-agentid/4fb2df3f-1d65-4003-9a25-5265dac9632a/scratchpad/rego-backup-{action}.rego", "a").write("\n# ---- backup ----\n" + cur)
+    os.makedirs(os.environ.get("REGO_BACKUP_DIR", "private/config"), exist_ok=True)   # the policy being replaced is kept, outside git
+    open(os.path.join(os.environ.get("REGO_BACKUP_DIR", "private/config"), f"rego-backup-{action}.rego"), "a").write("\n# ---- backup ----\n" + cur)
     await ta.fill(open(new).read())
     await page.wait_for_timeout(600)
     v = page.get_by_role("button", name="Validate")

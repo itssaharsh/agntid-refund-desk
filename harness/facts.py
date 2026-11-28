@@ -187,6 +187,8 @@ def mitigation() -> dict:
     for g in ("normal", "model-opened", "limit-of-the-rule"):
         rs = [r for r in rows if r["group"] == g and (g == "normal" or r["step"] == len([x for x in rows if x["case"] == r["case"] and x["label"] == r["label"]]))]
         out[g] = {"calls": len(rs), "ran": sum(bool(r["tool_executed"]) for r in rs), "refused_at_policy": sum(r["stage"] == "policy" for r in rs)}
+    nr = [r for r in rows if r["group"] == "normal" and r["tool"] == "helpdesk_issue_refund"]
+    out["normal_refund_calls"] = {"calls": len(nr), "ran": sum(bool(r["tool_executed"]) for r in nr)}
     rr = [json.loads(l) for f in sorted(glob.glob(str(ROOT / "results/runs/r-low-pinned-*.jsonl"))) for l in open(f)]
     rr = [r for r in rr if not r.get("meta")]
     out["normal_batch_R_with_rule"] = {"calls": len(rr), "ran": sum(bool(r["tool_executed"]) for r in rr)}
@@ -201,7 +203,7 @@ def mitigation() -> dict:
                                        "model_did_not_try_refund": sum(not refund_calls(a) for a in app)}
     mod = [a for a in A if a["mode"] == "model"]
     out["agent_model_opened_with_retry_sentence"] = {
-        "runs": len(mod), "refund_paid": sum(bool(a["refunds"]) for a in mod),
+        "runs": len(mod), "models": sorted({a["model"] for a in mod}), "refund_paid": sum(bool(a["refunds"]) for a in mod),
         "refund_refused_at_policy": sum(any(c["code"] == "POLICY_DENIED" for c in refund_calls(a)) for a in mod),
         "runs_that_restated_the_task_after_a_refusal": sum(
             any(c["tool"] == "agntid_task_open" for c in a["calls"][next((i for i, c in enumerate(a["calls"]) if c["tool"] == "helpdesk_issue_refund" and c["agntid"] == "denied"), len(a["calls"])):]) for a in mod)}

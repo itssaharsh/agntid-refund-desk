@@ -1,6 +1,6 @@
 # The configuration these results were produced on
 
-Recorded 28 November 2026, 14:25 to 14:35 IST, read from the AgntID portal and from the machine the runtime runs on. Account, organisation and runtime identifiers are left out. Nothing here is a secret.
+Recorded 28 November 2026, 14:25 to 14:35 IST, read from the AgntID portal and from the machine the runtime runs on. Account, organisation and runtime identifiers are left out of this file. Nothing here is a secret.
 
 ## Runtime
 
