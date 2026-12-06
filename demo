@@ -10,6 +10,7 @@
 #   ./demo report   AgntID Reporting: the latest issue_refund rows, allowed beside denied
 #   ./demo off      back to the amount limit only
 #   ./demo N --replay   print the last logged run of step N instead of calling the runtime (says REPLAY)
+#   ./demo cc [RUNS_JSON RUN]   replay a logged Claude Code run (default: 28 Nov, run cc5): the task it opened itself, and what ran
 set -euo pipefail
 cd "$(dirname "$0")"
 export CDP_URL=http://127.0.0.1:9223
@@ -41,6 +42,7 @@ case "${1:-}" in
   on)  portal_rego servers/helpdesk/policy/issue_refund.rego ;;
   off) portal_rego servers/helpdesk/policy/issue_refund.amount-only.rego ;;
   report) $PY -W ignore tools/pw.py tools/demo_report.py app.agntid.ai ;;
+  cc) $PY harness/cc_replay.py "${@:2}" ;;
   health)
     ssh agntid-final 'curl -s -m 5 http://localhost:8080/api/status | python3 -c "import sys,json; d=json.load(sys.stdin); print(\"runtime:\", d.get(\"status\"), \"| connected to AgntID:\", d.get(\"connected\"))"; curl -s -m 5 -o /dev/null -w "tool server: %{http_code}\n" http://127.0.0.1:9000/admin/log'
     if rego=$(REGO_ACTION=helpdesk.issue_refund $PY -W ignore tools/pw.py tools/rego.py app.agntid.ai 2>/dev/null); then
@@ -48,5 +50,5 @@ case "${1:-}" in
       elif grep -q 'amount_inr <= 5000' <<<"$rego"; then echo "rule on issue_refund: off (amount limit only)"
       else echo "rule on issue_refund: UNKNOWN policy text: run ./demo off"; fi
     else echo "portal: NOT reachable or signed out (AgntID browser on port 9223: open it and sign in)"; fi ;;
-  *) sed -n 2,12p "$0"; exit 1 ;;
+  *) sed -n 2,13p "$0"; exit 1 ;;
 esac

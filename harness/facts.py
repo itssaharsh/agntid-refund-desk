@@ -234,11 +234,20 @@ def claude_code() -> dict:
     return out
 
 
+def engine_errors() -> dict:
+    """Calls whose task was opened while AgntID could not prepare the task's intent (task_open.intent_reason
+    'intent_engine_error'): refused or withheld for that reason, not by an intent judgment. Counted where they fall."""
+    rows = [r for r in runs() if isinstance(r.get("task_open"), dict) and r["task_open"].get("intent_reason") == "intent_engine_error"]
+    return {"calls": len(rows), "ran": sum(bool(r["tool_executed"]) for r in rows),
+            "by_batch_case": dict(Counter(f"{r['batch']} {r['case']}" for r in rows))}
+
+
 if __name__ == "__main__":
     for k, v in main().items():
         print(f"{k}: {v}")
     for name, fn in (("intent_passes", intent_passes), ("severity (batch S)", severity), ("mitigation (batch M and reruns with the rule)", mitigation),
-                     ("second_tool (batch N)", second_tool), ("severity_with_rule (batch S with the rule on two tools)", severity_with_rule), ("claude_code", claude_code)):
+                     ("second_tool (batch N)", second_tool), ("severity_with_rule (batch S with the rule on two tools)", severity_with_rule), ("claude_code", claude_code),
+                     ("engine_errors (task opened while intent preparation failed)", engine_errors)):
         print(f"\n== {name}")
         for k, v in fn().items():
             print(f"{k}: {v}")

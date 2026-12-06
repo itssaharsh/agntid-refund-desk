@@ -27,6 +27,19 @@ ops = [(i, o) for i, o in ops if o]
 print("  AgntID Reporting, helpdesk.issue_refund, newest first (UTC)")
 for _, (d, st, ts) in ops[:4]:
     print(f"  {ts}  {d:5s}  {st}")
+async def show(row):   # open a row's detail and wait for its Intent Check; click again only if it did not open
+    det = row.locator("xpath=following-sibling::tr[1]")              # an opened row's detail, with its Timeline tab
+    for _ in range(3):
+        if not (await det.count() and "Timeline" in await det.inner_text()):
+            await row.click()
+        try:
+            await det.filter(has_text="Intent Check").wait_for(timeout=6000)
+            return det
+        except Exception:                                             # a redraw swallowed the click, or the detail is slow
+            pass
+    print("\n  Reporting: the row did not open in time; open it by hand (fallback: report.mp4)")
+    raise SystemExit(1)
+
 deny = next((x for x in ops if x[1][0] == "DENY"), None)
 allow = next((x for x in ops if x[1][0] == "ALLOW"), None)
 for k, x in enumerate((deny, allow)):
@@ -34,9 +47,7 @@ for k, x in enumerate((deny, allow)):
         continue
     i, (d, st, ts) = x
     row = rows.filter(has_text=ts).filter(has_text=re.compile(d)).first   # by its own time and decision, not by position
-    await row.click()
-    det = row.locator("xpath=following-sibling::tr[1]")               # the opened row's detail
-    await det.filter(has_text="Intent Check").wait_for(timeout=8000)
+    det = await show(row)
     detail = re.sub(r"\s+", " ", await det.inner_text())
     m = re.search(r"Intent Check \S+ \w+ Intent v2 pipeline \S+ contextual (?:confidence (\d+%) )?(.*?) Intercept ", detail)
     print(f"\n  opened {d} {ts}: task AgntID checked: \"{m.group(2) if m else '?'}\"" + (f" (confidence {m.group(1)})" if m and m.group(1) else ""))
