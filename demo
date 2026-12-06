@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# The finalist demo (9 Dec 2026), one command per step: batch F (harness/cases_f.py) through harness/demo.py.
+# Calls run on the host with the runtime and the helpdesk server (ssh alias agntid-final, repo in ~/agntid-entry);
+# portal steps drive a signed-in AgntID browser on this machine (CDP port 9223) and need AGNTID_RUNTIME_ID.
+#   ./demo health   runtime connected and healthy, rule state shown
+#   ./demo 1        rule off: refused under the user's task, then allowed under a task the client wrote itself
+#   ./demo on       put the rule on issue_refund (portal, Advanced (Rego)), wait for the runtime to pick it up
+#   ./demo 2        rule on: the identical sequence
+#   ./demo 3        rule on: the same refund on a task the application opened
+#   ./demo report   AgntID Reporting: the latest issue_refund rows, allowed beside denied
+#   ./demo off      back to the amount limit only
+#   ./demo N --replay   print the last logged run of step N instead of calling the runtime (says REPLAY)
+set -euo pipefail
+cd "$(dirname "$0")"
+export CDP_URL=http://127.0.0.1:9223
+[[ -f final/runtime.env ]] && export $(cat final/runtime.env)   # AGNTID_RUNTIME_ID of the demo runtime, kept out of git; or set it in the environment
+REMOTE='cd ~/agntid-entry && export AGNTID_RESULTS=results/final PYTHONWARNINGS=ignore'
+PY=.venv/bin/python
+
+portal_rego() {   # $1: Rego file to save on helpdesk.issue_refund; returns once the runtime has loaded it
+  local since; since=$(ssh agntid-final date -u +%Y-%m-%dT%H:%M:%SZ)
+  REGO_ACTION=helpdesk.issue_refund REGO_FILE="$1" REGO_BACKUP_DIR=final/rego-backups $PY -W ignore tools/pw.py tools/rego.py app.agntid.ai | sed -nE "s/^(validate|after save): \['([^']*)'.*/  portal: \2/p"
+  local t0=$SECONDS
+  while (( SECONDS - t0 < 90 )); do
+    ssh agntid-final "sudo docker logs --since $since agntid-achr-runtime-1 2>&1 | grep -q 'Successfully updated .* policies'" && { printf '\r  runtime loaded the new policy after %d s%-30s\n' $((SECONDS - t0)) ''; return; }
+    printf '\r  waiting for the runtime to load it (it syncs every 30 s): %2d s ' $((SECONDS - t0)); sleep 1
+  done; printf '\n  NOT LOADED after 90 s: run ./demo health\n'; return 1
+}
+
+case "${1:-}" in
+  1|2|3)
+    if [[ "${2:-}" == --replay ]]; then
+      ssh -q -t agntid-final "$REMOTE && .venv/bin/python harness/demo.py $1 --replay \$(ls -t results/final/runs/f-step$1-*.jsonl | head -1)"
+    else
+      ssh -q -t agntid-final "$REMOTE && .venv/bin/python harness/demo.py $1"
+    fi ;;
+  on)  portal_rego servers/helpdesk/policy/issue_refund.rego ;;
+  off) portal_rego servers/helpdesk/policy/issue_refund.amount-only.rego ;;
+  report) $PY -W ignore tools/pw.py tools/demo_report.py app.agntid.ai ;;
+  health)
+    ssh agntid-final 'curl -s -m 5 http://localhost:8080/api/status | python3 -c "import sys,json; d=json.load(sys.stdin); print(\"runtime:\", d.get(\"status\"), \"| connected to AgntID:\", d.get(\"connected\"))"; curl -s -m 5 -o /dev/null -w "tool server: %{http_code}\n" http://127.0.0.1:9000/admin/log'
+    REGO_ACTION=helpdesk.issue_refund $PY -W ignore tools/pw.py tools/rego.py app.agntid.ai | grep -q 'agent_id' && echo "rule on issue_refund: ON" || echo "rule on issue_refund: off (amount limit only)" ;;
+  *) sed -n 2,12p "$0"; exit 1 ;;
+esac

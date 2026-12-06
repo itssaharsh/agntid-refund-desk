@@ -181,7 +181,7 @@ async def main() -> None:
     cases = importlib.import_module(f"harness.cases_{a.batch}").CASES
     only = set(filter(None, a.only.split(",")))
     cases = [c for c in cases if not only or c["id"] in only]
-    outdir = ROOT / "results" / "runs"
+    outdir = ROOT / os.environ.get("AGNTID_RESULTS", "results") / "runs"
     outdir.mkdir(parents=True, exist_ok=True)
     path = outdir / f"{a.batch}-{a.label}-{time.strftime('%H%M%S')}.jsonl"
     rows = []

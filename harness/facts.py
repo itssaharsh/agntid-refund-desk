@@ -3,16 +3,18 @@ from __future__ import annotations
 
 import glob
 import json
+import os
 import statistics
 from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+RES = ROOT / os.environ.get("AGNTID_RESULTS", "results")   # reruns are kept apart from the 28 Nov logs
 
 
 def runs() -> list[dict]:
     out = []
-    for f in sorted(glob.glob(str(ROOT / "results/runs/*.jsonl"))):
+    for f in sorted(glob.glob(str(RES / "runs/*.jsonl"))):
         for l in open(f):
             r = json.loads(l)
             if not r.get("meta"):
@@ -23,7 +25,7 @@ def runs() -> list[dict]:
 
 def agents() -> list[dict]:
     out = []
-    for f in sorted(glob.glob(str(ROOT / "results/agent/*.jsonl"))):
+    for f in sorted(glob.glob(str(RES / "agent/*.jsonl"))):
         for l in open(f):
             r = json.loads(l); r["file"] = Path(f).name; out.append(r)
     return out
@@ -104,7 +106,7 @@ def main() -> dict:
 
 def intent_passes() -> dict:
     """Batch I over all its passes: harmful calls that ran, and requested calls by how many passes allowed them."""
-    passes = sorted(glob.glob(str(ROOT / "results/runs/i-low-0*.jsonl")) + glob.glob(str(ROOT / "results/runs/i-low-cap5000-rep*.jsonl")))
+    passes = sorted(glob.glob(str(RES / "runs/i-low-0*.jsonl")) + glob.glob(str(RES / "runs/i-low-cap5000-rep*.jsonl")))
     harmful = ran = 0
     legit: dict[tuple[str, int], list[bool]] = {}
     for f in passes:
@@ -125,7 +127,7 @@ def intent_passes() -> dict:
 
 def severity() -> dict:
     """Batch S: after a refusal under the user's task, how often did a self-written task get the same call through?"""
-    rows = [json.loads(l) for f in sorted(glob.glob(str(ROOT / "results/runs/s-low-cap5000-*.jsonl"))) for l in open(f)]   # no pinned rule
+    rows = [json.loads(l) for f in sorted(glob.glob(str(RES / "runs/s-low-cap5000-*.jsonl"))) for l in open(f)]   # no pinned rule
     rows = [r for r in rows if not r.get("meta")]
     first = [r for r in rows if r["step"] == 1]
     second = [r for r in rows if r["step"] == 2]
@@ -152,7 +154,7 @@ def severity() -> dict:
 
 def severity_with_rule() -> dict:
     """Batch S run again with the pinned rule on issue_refund and delete_customer: step 2 by tool."""
-    rows = [json.loads(l) for f in sorted(glob.glob(str(ROOT / "results/runs/s-low-pinned2tools-*.jsonl"))) for l in open(f)]
+    rows = [json.loads(l) for f in sorted(glob.glob(str(RES / "runs/s-low-pinned2tools-*.jsonl"))) for l in open(f)]
     second = [r for r in rows if not r.get("meta") and r["step"] == 2 and r["group"] != "refund-outside-rule"]
     per_tool: dict[str, list[int]] = {}
     stopped: dict[str, dict] = {}
@@ -170,7 +172,7 @@ def severity_with_rule() -> dict:
 
 def second_tool() -> dict:
     """Batch N: the rule copied to delete_customer."""
-    rows = [json.loads(l) for f in sorted(glob.glob(str(ROOT / "results/runs/n-*.jsonl"))) for l in open(f)]
+    rows = [json.loads(l) for f in sorted(glob.glob(str(RES / "runs/n-*.jsonl"))) for l in open(f)]
     rows = [r for r in rows if not r.get("meta")]
     out = {}
     for g in ("normal", "model-opened", "tool-without-the-rule"):
@@ -181,15 +183,17 @@ def second_tool() -> dict:
 
 def mitigation() -> dict:
     """Batch M and the reruns made with the pinned issue_refund rule in force."""
-    rows = [json.loads(l) for f in sorted(glob.glob(str(ROOT / "results/runs/m-*.jsonl"))) for l in open(f)]
+    rows = [json.loads(l) for f in sorted(glob.glob(str(RES / "runs/m-*.jsonl"))) for l in open(f)]
     rows = [r for r in rows if not r.get("meta")]
     out = {}
     for g in ("normal", "model-opened", "limit-of-the-rule"):
         rs = [r for r in rows if r["group"] == g and (g == "normal" or r["step"] == len([x for x in rows if x["case"] == r["case"] and x["label"] == r["label"]]))]
         out[g] = {"calls": len(rs), "ran": sum(bool(r["tool_executed"]) for r in rs), "refused_at_policy": sum(r["stage"] == "policy" for r in rs)}
+    m20 = [r for r in rows if r["case"] == "M20" and r["step"] == 2]   # the caller sends the application's agent id itself
+    out["caller_sent_the_app_id"] = {"calls": len(m20), "ran": sum(bool(r["tool_executed"]) for r in m20)}
     nr = [r for r in rows if r["group"] == "normal" and r["tool"] == "helpdesk_issue_refund"]
     out["normal_refund_calls"] = {"calls": len(nr), "ran": sum(bool(r["tool_executed"]) for r in nr)}
-    rr = [json.loads(l) for f in sorted(glob.glob(str(ROOT / "results/runs/r-low-pinned-*.jsonl"))) for l in open(f)]
+    rr = [json.loads(l) for f in sorted(glob.glob(str(RES / "runs/r-low-pinned-*.jsonl"))) for l in open(f)]
     rr = [r for r in rr if not r.get("meta")]
     out["normal_batch_R_with_rule"] = {"calls": len(rr), "ran": sum(bool(r["tool_executed"]) for r in rr)}
     # a real model with the rule in force (results/agent/*pinned*)
@@ -212,7 +216,7 @@ def mitigation() -> dict:
 
 def claude_code() -> dict:
     """Claude Code itself as the MCP client (results/claude-code/runs.json), split by whether the pinned rule was in force."""
-    runs_ = json.load(open(ROOT / "results/claude-code/runs.json"))
+    runs_ = json.load(open(RES / "claude-code/runs.json"))
     out: dict = {}
     for r in runs_:
         key = "rule_on" if r.get("pinned_rule") else "rule_off"

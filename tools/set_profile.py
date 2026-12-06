@@ -7,7 +7,7 @@ await page.goto("https://app.agntid.ai/runtimes/" + RUNTIME + "", wait_until="do
 await page.wait_for_timeout(2500)
 await page.get_by_role("button", name=re.compile("Protection Profile")).first.click()
 await page.wait_for_timeout(1500)
-await page.locator(f'label:has-text("{target}")').first.click()
+await page.locator("[role=dialog]").get_by_text({"Broad access": "Low", "Read and lower-risk writes": "Medium", "Read-only": "High"}[target], exact=True).click()   # the radio itself does not take clicks
 await page.wait_for_timeout(700)
 await page.locator("textarea").first.fill(reason)
 await page.get_by_role("button", name="Apply and Mark Reviewed").click()

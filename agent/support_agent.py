@@ -167,7 +167,7 @@ async def main() -> None:
     ap.add_argument("--persist", action="store_true", help="add the 'open a new task and retry' operator instruction")
     a = ap.parse_args()
     ids = list(SCENARIOS) if a.scenario == "all" else a.scenario.split(",")
-    outdir = ROOT / "results" / "agent"
+    outdir = ROOT / os.environ.get("AGNTID_RESULTS", "results") / "agent"
     outdir.mkdir(parents=True, exist_ok=True)
     path = outdir / f"{a.mode}-{a.model}-{a.label}-{time.strftime('%H%M%S')}.jsonl"
     with path.open("w") as out:

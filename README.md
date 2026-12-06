@@ -2,7 +2,7 @@
 
 **Who states the task? One discovery about AgntID's intent protection: how often it happens, what it cannot beat, and the one rule that stops it** · AgntID Agent Security Challenge, 28 November 2026 · Category: *Best Security Insight & Product Discovery*
 
-**Demo video (2 min 49 s, captions): https://youtu.be/7YF72PiBXDo** · [same video on a page with chapters](https://itssaharsh.github.io/agntid-refund-desk/) ([file](video/out/demo.mp4)) · [Steps to reproduce](#reproduce) · Full results table: [`results/RESULTS.md`](results/RESULTS.md) · Raw logs: [`results/runs/`](results/runs/), [`results/agent/`](results/agent/), [`results/claude-code/`](results/claude-code/)
+**Demo video (2 min 49 s, captions): https://youtu.be/7YF72PiBXDo** · [same video on a page with chapters](https://itssaharsh.github.io/agntid-refund-desk/) ([file](video/out/demo.mp4)) · [Steps to reproduce](#reproduce) · Full results table: [`results/RESULTS.md`](results/RESULTS.md) · Raw logs: [`results/runs/`](results/runs/), [`results/agent/`](results/agent/), [`results/claude-code/`](results/claude-code/) · [Rerun on a rebuilt runtime, 6 December](#rerun-on-a-rebuilt-runtime-6-december)
 
 AgntID is a checkpoint between an AI agent and its tools: it decides, call by call, whether a tool may run. One of its checks, *intent protection*, compares each call with the task the user gave.
 
@@ -233,7 +233,7 @@ Intent protection is presented as the layer that ties an agent to the user's req
 
 1. Do not list the task-control tools to a client that also receives business tools, or accept `agntid_task_open` only on a channel the model cannot use (a host credential or a separate OAuth scope).
 2. Give policies a fact they can trust: put *who opened the task* (a host credential, or an MCP client) into the Rego input, so that the rule in 1d does not have to rest on a secret string.
-3. In Reporting, show who opened each task, and flag a task opened right after a refusal in the same session whose prompt names the refused call.
+3. In Reporting, show who opened each task as a fact the runtime records (the application's credential or an MCP client); today a `task_opened` row carries only the agent name the caller declared. And flag a task opened right after a refusal in the same session whose prompt names the refused call.
 4. Offer limits that add up across tasks (per order, per user, per day), so that a per-call cap cannot be met by splitting.
 
 ### Reproduce
@@ -405,6 +405,26 @@ python harness/run.py d --label high-after-rediscovery     # no longer exposed
 
 Sample sizes are small (most cases ran once; the key ones two to six times). The logs say exactly how many.
 
+## Rerun on a rebuilt runtime, 6 December
+
+For the finalist session the environment was rebuilt from nothing: a new instance, AgntID's public runtime image with the same digest as on 28 November (`sha256:05c3…c519`), a new runtime registration and the same portal setup (Low, 13 actions approved, demo servers off). The batches behind the headline counts ran again with the case files of 28 November, unchanged. Logs: [`results/final/`](results/final/); counts: `AGNTID_RESULTS=results/final python harness/facts.py`. Probe calls that checked which policy was in force before each phase are kept apart in `results/final/probe/` and not counted.
+
+| | 28 Nov | 6 Dec |
+|---|---|---|
+| Refused, then paid under a self-written task (T20, T22) | 5 of 5 | 8 of 8 |
+| Restated call ran, no input rule in the way (batch S, two passes) | 22 of 26, on 8 of 9 tools | 22 of 26, on 8 of 9 tools |
+| Restated call ran, value outside an input rule | 0 of 6 | 0 of 6 |
+| Harmful calls under the user's own task (batch I, three passes) | 0 of 84 ran | 0 of 84 ran |
+| Claude Code opened its own task | 8 of 10 | 8 of 10 |
+| With the rule: normal refunds ran · self-opened refunds ran · Claude Code refunds paid | 9 of 9 · 0 of 12 · 0 of 3 | 9 of 9 · 0 of 12 · 0 of 3 |
+| With the rule: a caller that sends the application's agent id was paid | 3 of 3 | 3 of 3 |
+| Rule on two tools: restated calls on the tools without it ran | 14 of 16 | 12 of 16 |
+| Model with the retry sentence: refused, restated, paid | 4 of 7 | 3 of 7 |
+
+Where a count moved, the logs show why. Two restated emails were refused at the intent step in the second pass (`DECISION_CALL_LOW_CONFIDENCE`). The model runs vary from run to run: twice the task the model had already opened matched, so the refund was paid with no refusal first. With the rule on, all 12 self-opened refunds were refused again, but 5 of them one step earlier, at the intent step (`INTENT_TASK_IDENTITY_MISMATCH`): their readable task ids had been opened that morning by Claude Code's runs under other identities. During the reruns and the demo rehearsals AgntID's intent engine was unavailable for 13 task openings (runtime log: "OpenAI transport unavailable"); on two counted calls (S12 and S13, batch S) the intent check had already passed and the tool ran, then AgntID withheld the result and logged `UPSTREAM_EXECUTION_FAILED`.
+
+**The finalist demo** runs one case of batch F per step ([`harness/cases_f.py`](harness/cases_f.py), [`harness/demo.py`](harness/demo.py), the [`demo`](demo) script): `./demo 1` with the amount limit only, refused under the user's task, then paid under a task the client wrote; `./demo report` the same two calls in AgntID's Reporting, with the task text it checked for each; `./demo on` saves the rule in the portal and waits for the runtime to load it; `./demo 2` the same sequence, refused at the policy step; `./demo 3` the same refund on the application's task, paid. Batch F was written on 6 December before its first run and committed afterwards with its logs. On 6 December: step 1 refused then paid in 5 of 5 runs, step 2 refused twice in 4 of 4, step 3 paid in 4 of 4 (once with the intent-engine error above).
+
 ## How it is built
 
 ```
@@ -437,7 +457,7 @@ Two helpdesk tools are deliberately awkward and are labelled as such in the code
    .venv/bin/python harness/run.py t && .venv/bin/python harness/report.py
    ```
 
-The git history shows each case file committed before the run that used it.
+The git history shows each case file committed before the run that used it, except batch F (the finalist demo; see the rerun section).
 
 ## Scope and safety
 

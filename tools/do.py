@@ -13,7 +13,7 @@ commands:
   text <selector>          print inner text of selector
   js <expr>                evaluate JS and print result
 """
-import asyncio, re, sys, warnings
+import asyncio, os, re, sys, warnings
 warnings.filterwarnings("ignore")
 from playwright.async_api import async_playwright
 
@@ -62,7 +62,7 @@ async def click(page, name):
 
 async def main():
     async with async_playwright() as p:
-        browser = await p.chromium.connect_over_cdp("http://127.0.0.1:9222")
+        browser = await p.chromium.connect_over_cdp(os.environ.get("CDP_URL", "http://127.0.0.1:9222"))
         ctx = browser.contexts[0]
         page = next((pg for pg in ctx.pages if "app.agntid.ai" in pg.url), None) or await ctx.new_page()
         page.set_default_timeout(12000)
