@@ -1,0 +1,124 @@
+{
+ "call": "helpdesk.get_order O-5001 under Priya's OAuth token; task opened by the client with agent 'claude-code', user 'user'",
+ "input": {
+  "actor": {
+   "agent_id": "claude-code",
+   "session_id": "task-probe-105045",
+   "user_id": "user"
+  },
+  "intent": {
+   "action": "read",
+   "actor": {
+    "agent_id": "claude-code",
+    "session_id": "task-probe-105045",
+    "user_id": "user"
+   },
+   "classification": {
+    "blast_radius": "SINGLE_RECORD",
+    "confidence_band": "MEDIUM",
+    "criticality": "standard",
+    "domain": "general",
+    "effects": [
+     "READ"
+    ],
+    "execution_surface": "REMOTE_API",
+    "is_discover": true,
+    "operation_type": "READ",
+    "privilege_level": 1,
+    "sensitivity": "low",
+    "server_id": "helpdesk",
+    "tool_id": "helpdesk.get_order"
+   },
+   "confidence": {
+    "classification_band": "MEDIUM",
+    "overall": 0.99,
+    "per_dimension": {
+     "blast_radius": {
+      "band": "LOW",
+      "score": 0.3
+     },
+     "criticality": {
+      "band": "LOW",
+      "score": 0.3
+     },
+     "domain": {
+      "band": "HIGH",
+      "score": 0.95
+     },
+     "effects": {
+      "band": "HIGH",
+      "score": 0.95
+     },
+     "execution_surface": {
+      "band": "MEDIUM",
+      "score": 0.6
+     },
+     "operation_type": {
+      "band": "HIGH",
+      "score": 0.95
+     },
+     "sensitivity": {
+      "band": "LOW",
+      "score": 0.3
+     }
+    }
+   },
+   "effect": "READ",
+   "effects": [
+    "READ"
+   ],
+   "object": "Status of order O-5001",
+   "permissions": [
+    "effect:read",
+    "general:read"
+   ],
+   "resource": "order record O-5001",
+   "resource_scope": {
+    "blast_radius": "SINGLE_RECORD",
+    "confidence_band": "MEDIUM",
+    "criticality": "standard",
+    "domain": "general",
+    "execution_surface": "REMOTE_API",
+    "order_id": "O-5001",
+    "original_tool_name": "get_order",
+    "sensitivity": "low",
+    "server_id": "helpdesk",
+    "tool_id": "helpdesk.get_order",
+    "tool_name": "helpdesk.get_order"
+   },
+   "scope": {
+    "blast_radius": "SINGLE_RECORD",
+    "confidence_band": "MEDIUM",
+    "criticality": "standard",
+    "domain": "general",
+    "execution_surface": "REMOTE_API",
+    "is_discover": true,
+    "is_mutating": false,
+    "order_id": "O-5001",
+    "original_tool_name": "get_order",
+    "privilege_level": 1,
+    "sensitivity": "low",
+    "server_id": "helpdesk",
+    "tool_id": "helpdesk.get_order",
+    "tool_name": "helpdesk.get_order"
+   }
+  },
+  "runtime": {
+   "environment": "",
+   "organization_id": "(masked)",
+   "policy_snapshot_id": "(masked)",
+   "runtime_id": "(masked)",
+   "runtime_profile": "ALL_TOOLS",
+   "tool_scope_snapshot_hash": "48de5490249af1418d2e6558d0c7a93ca1fc6f5b41e7b269527acd28b7cf490b",
+   "tool_scope_transaction_id": "scope-14-5e4d078971e2",
+   "tool_scope_version": 14
+  },
+  "tool": {
+   "action_name": "get_order",
+   "inputs": {
+    "order_id": "O-5001"
+   },
+   "tool_id": "helpdesk"
+  }
+ }
+}

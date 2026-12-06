@@ -1,0 +1,15 @@
+{
+ "O1_no_token_http": {
+  "status": 401,
+  "www_authenticate": "Bearer error=\"invalid_token\", error_description=\"Authentication required\", resource_metadata=\"http://localhost:8082/.well-known/oauth-protected-resource\"",
+  "body": "{\"error\": \"invalid_token\", \"error_description\": \"Authentication required\"}"
+ },
+ "O1_no_token_client": {
+  "ok": false,
+  "error": "HTTPStatusError: Client error '401 Unauthorized' for url 'http://localhost:8082/mcp'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/401"
+ },
+ "O2_user_token": {
+  "ok": true,
+  "tools": []
+ }
+}

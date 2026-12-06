@@ -44,7 +44,7 @@ def _payload(res: Any) -> dict[str, Any]:
 class Runtime:
     def __init__(self, url: str = MCP_URL):
         self.url = url
-        self.client = Client(url)
+        self.client = Client(url, auth=os.environ.get("AGNTID_BEARER") or None)   # set only when the runtime requires OAuth
 
     async def __aenter__(self):
         await self.client.__aenter__()
