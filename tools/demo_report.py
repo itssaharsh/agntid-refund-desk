@@ -5,7 +5,7 @@ import re
 
 def op(t):   # one operation row of the table (an opened row adds a detail row without a decision badge)
     d = re.search(r"\b(ALLOW|DENY)\b", t)
-    if not d:
+    if not d or "issue_refund" not in t:          # the table may be read before the tool filter has applied
         return None
     st = re.search(r"\b(intent|policy|upstream)\b · ([A-Za-z_]{6,})", t); ts = re.search(r"\d\d:\d\d:\d\d", t)
     return d.group(1), (st.group(1) + " · " + st.group(2)) if st else "", ts.group(0) if ts else "--:--:--"
@@ -37,8 +37,7 @@ async def show(row):   # open a row's detail and wait for its Intent Check; clic
             return det
         except Exception:                                             # a redraw swallowed the click, or the detail is slow
             pass
-    print("\n  Reporting: the row did not open in time; open it by hand (fallback: report.mp4)")
-    raise SystemExit(1)
+    raise SystemExit(1)                                               # ./demo prints the fallback line
 
 deny = next((x for x in ops if x[1][0] == "DENY"), None)
 allow = next((x for x in ops if x[1][0] == "ALLOW"), None)
