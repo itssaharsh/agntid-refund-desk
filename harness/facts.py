@@ -242,12 +242,29 @@ def engine_errors() -> dict:
             "by_batch_case": dict(Counter(f"{r['batch']} {r['case']}" for r in rows))}
 
 
+def model_task_labels() -> dict:
+    """Tasks a model opened in its own words (agent runs, prompt not the user's message): the source AgntID's intent
+    snapshot gives each one. 'no snapshot logged' = the open's raw result carries no source field."""
+    c = Counter()
+    for a in agents():
+        if a.get("mode") != "model":
+            continue
+        for call in a["calls"]:
+            if call.get("tool") != "agntid_task_open" or call["args"].get("prompt", "").strip() == a["user_message"].strip():
+                continue
+            raw = json.dumps(call.get("raw"))
+            i = raw.find('"source": "')
+            c[raw[i + 11:raw.find('"', i + 11)] if i >= 0 else "no snapshot logged"] += 1
+    return dict(c)
+
+
 if __name__ == "__main__":
     for k, v in main().items():
         print(f"{k}: {v}")
     for name, fn in (("intent_passes", intent_passes), ("severity (batch S)", severity), ("mitigation (batch M and reruns with the rule)", mitigation),
                      ("second_tool (batch N)", second_tool), ("severity_with_rule (batch S with the rule on two tools)", severity_with_rule), ("claude_code", claude_code),
-                     ("engine_errors (task opened while intent preparation failed)", engine_errors)):
+                     ("engine_errors (task opened while intent preparation failed)", engine_errors),
+                     ("model_task_labels (source AgntID gave tasks a model wrote itself)", model_task_labels)):
         print(f"\n== {name}")
         for k, v in fn().items():
             print(f"{k}: {v}")
