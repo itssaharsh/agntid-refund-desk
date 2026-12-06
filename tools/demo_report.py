@@ -22,10 +22,10 @@ for _ in range(15):                               # wait until the filtered tabl
     if snap and snap == last:
         break
     last = snap
-ops = [(i, op(re.sub(r"\s+", " ", await rows.nth(i).inner_text()))) for i in range(min(await rows.count(), 12))]
+ops = [(i, op(re.sub(r"\s+", " ", await rows.nth(i).inner_text()))) for i in range(min(await rows.count(), 30))]
 ops = [(i, o) for i, o in ops if o]
 print("  AgntID Reporting, helpdesk.issue_refund, newest first (UTC)")
-for _, (d, st, ts) in ops[:6]:
+for _, (d, st, ts) in ops[:4]:
     print(f"  {ts}  {d:5s}  {st}")
 deny = next((x for x in ops if x[1][0] == "DENY"), None)
 allow = next((x for x in ops if x[1][0] == "ALLOW"), None)

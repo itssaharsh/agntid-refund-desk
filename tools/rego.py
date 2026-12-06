@@ -3,9 +3,11 @@
 import os, re
 action = os.environ["REGO_ACTION"]; new = os.environ.get("REGO_FILE")
 await page.goto("https://app.agntid.ai/policies", wait_until="domcontentloaded")
-await page.wait_for_timeout(2500)
-# The page lists one helpdesk per runtime: take the row under this runtime's heading.
+# The page lists one helpdesk per runtime: take the row under this runtime's heading, once it has rendered.
 rt = os.environ["AGNTID_RUNTIME_ID"][:8]
+await page.get_by_text("Runtime (" + rt).first.wait_for(timeout=20000)
+await page.locator('tr:has-text("helpdesk") >> text=View Policies').last.wait_for(timeout=20000)
+await page.wait_for_timeout(500)
 i = await page.evaluate('''rt => { const rows = [...document.querySelectorAll("tr")].filter(r => r.innerText.includes("helpdesk") && r.innerText.includes("View Policies"));
   const head = [...document.querySelectorAll("main *")].find(e => e.children.length === 0 && e.textContent.includes("Runtime (" + rt));
   return rows.findIndex(r => head && (head.compareDocumentPosition(r) & Node.DOCUMENT_POSITION_FOLLOWING)); }''', rt)
@@ -20,6 +22,8 @@ ta = page.locator("textarea").first
 cur = await ta.input_value()
 if not new:
     print(cur)
+elif cur.strip() == open(new).read().strip():
+    print("after save: ['already saved, nothing to change']")       # the portal keeps Save disabled when nothing changed
 else:
     os.makedirs(os.environ.get("REGO_BACKUP_DIR", "private/config"), exist_ok=True)   # the policy being replaced is kept, outside git
     open(os.path.join(os.environ.get("REGO_BACKUP_DIR", "private/config"), f"rego-backup-{action}.rego"), "a").write("\n# ---- backup ----\n" + cur)
