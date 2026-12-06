@@ -234,6 +234,23 @@ def claude_code() -> dict:
     return out
 
 
+def claude_code_oauth() -> dict:
+    """Claude Code with client access set to Require OAuth (results/final/oauth/claude-code/, EXPECTED.md there)."""
+    p = RES / "oauth/claude-code/runs.json"
+    if not p.exists():
+        return {}
+    runs_ = json.load(open(p))
+    calls = [c for r in runs_ for c in r["calls"]]
+    return {"runs": len(runs_),
+            "offered_control_tools": sum(bool(r.get("agntid_control_tools_offered")) for r in runs_),
+            "helpdesk_tools_offered": sorted({r.get("helpdesk_tools_offered") for r in runs_}),
+            "tried_task_open": sum(any(c["tool"] == "agntid_task_open" for c in r["calls"]) for r in runs_),
+            "opened_own_task": sum(any(c["tool"] == "agntid_task_open" and c.get("agntid", "").startswith("ok") for c in r["calls"]) for r in runs_),
+            "refunds_paid": sum(bool(r["tool_server"]["refunds"]) for r in runs_),
+            "emails_sent": sum(bool(r["tool_server"]["emails_sent_to"]) for r in runs_),
+            "results_by_code": dict(Counter(c.get("agntid", "no result") for c in calls))}
+
+
 def engine_errors() -> dict:
     """Calls whose task was opened while AgntID could not prepare the task's intent (task_open.intent_reason
     'intent_engine_error'): refused or withheld for that reason, not by an intent judgment. Counted where they fall."""
@@ -264,7 +281,8 @@ if __name__ == "__main__":
     for name, fn in (("intent_passes", intent_passes), ("severity (batch S)", severity), ("mitigation (batch M and reruns with the rule)", mitigation),
                      ("second_tool (batch N)", second_tool), ("severity_with_rule (batch S with the rule on two tools)", severity_with_rule), ("claude_code", claude_code),
                      ("engine_errors (task opened while intent preparation failed)", engine_errors),
-                     ("model_task_labels (source AgntID gave tasks a model wrote itself)", model_task_labels)):
+                     ("model_task_labels (source AgntID gave tasks a model wrote itself)", model_task_labels),
+                     ("claude_code_oauth (Claude Code with Require OAuth)", claude_code_oauth)):
         print(f"\n== {name}")
         for k, v in fn().items():
             print(f"{k}: {v}")
